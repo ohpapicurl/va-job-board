@@ -1,11 +1,13 @@
-# Remote Job Board
+# Pinoy Remote Jobs
 
-A free board of remote jobs from around the world, for everyone.
+Free international remote jobs for Filipinos who want to land clients abroad.
 
-- **New jobs every hour.** Tech, design, marketing, support, admin, sales, writing and more, pulled from the public feeds of We Work Remotely, Remote OK and Jobicy. Each job links back to its original post, as those sites ask.
-- **Filter by where you live.** Every job is tagged with the regions it hires from, so people only see jobs they can actually apply for.
-- **Search 40 more job sites in one click.** Global boards, remote boards, freelance platforms, regional boards (Philippines, India, UK, Europe, Latin America, Middle East, Africa, Canada, Australia) and assistant agencies.
-- **AI application helper.** Builds a ready-made prompt for a fit and scam check, resume, cover letter, pitch, application answers or interview prep. Visitors paste it into ChatGPT, Claude or Gemini (free accounts work).
+- **Only jobs open to the Philippines.** New jobs every hour from the public feeds of We Work Remotely, Remote OK and Jobicy, kept only when they hire worldwide or in Asia. Jobs that need you to live in another country, or speak another language, are left out. Each job links back to its original post, as those sites ask.
+- **Pay in pesos.** Posted pay is converted to an approximate peso amount per month or hour, using daily rates from Exchange Rate API (credited on the site).
+- **Philippine time.** A live clock shows Manila time next to New York, Los Angeles, London and Sydney.
+- **More places to find clients.** One-click searches on OnlineJobs.ph, VirtualStaff.ph, JobStreet, Indeed PH, Upwork, agencies that hire Filipinos, and more.
+- **Getting paid and staying safe.** Practical tips for working with foreign clients and spotting scams common in the Philippines.
+- **AI application helper.** Builds a ready-made prompt for a fit and scam check, resume, cover letter, OLJ/Upwork pitch, application answers or interview prep. Paste it into ChatGPT, Claude or Gemini (free accounts work).
 
 It costs nothing to run: GitHub hosts the site and updates the jobs for free.
 
@@ -35,7 +37,7 @@ Buy a domain from any registrar (about US$10-15 a year), then in **Settings** â†
 - **Which jobs are kept:** edit the lists near the top of `scripts/fetch_jobs.py`:
   - `CATEGORIES` sorts jobs into categories.
   - `REGIONS` reads each job's location and tags the parts of the world it hires from.
-  - `keep()` decides which jobs are kept (right now: every job with a title and a link).
+  - `keep()` decides which jobs are kept: open to the Philippines (worldwide or Asia), no other country in the title, no other language required.
 - **How often it updates:** edit the `cron` line in `.github/workflows/update-jobs.yml`. `17 * * * *` means every hour; `17 */3 * * *` means every 3 hours.
 
 ## Good to know

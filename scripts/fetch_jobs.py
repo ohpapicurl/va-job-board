@@ -1,4 +1,5 @@
-"""Fetch remote jobs from around the world from free, public job feeds and write data/jobs.json.
+"""Fetch international remote jobs that people in the Philippines can apply for, from free public
+job feeds, and write data/jobs.json (with exchange rates so the site can show pay in pesos).
 
 Sources (each asks for attribution and a link back, which the site gives):
   - We Work Remotely public RSS feeds  https://weworkremotely.com/remote-job-rss-feed
@@ -16,7 +17,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
-UA = "RemoteJobBoard/1.0 (+https://github.com) job feed reader"
+UA = "PinoyRemoteJobs/1.0 (+https://github.com) job feed reader"
 OUT = os.path.join(os.path.dirname(__file__), "..", "data", "jobs.json")
 MAX_AGE_DAYS = 14
 
@@ -36,6 +37,8 @@ WWR_FEEDS = [
 ]
 REMOTEOK_URL = "https://remoteok.com/api"
 JOBICY_URL = "https://jobicy.com/api/jobs?count=100"
+# Free daily exchange rates (attribution shown on the site): https://www.exchangerate-api.com/docs/free
+FX_URL = "https://open.er-api.com/v6/latest/USD"
 
 # Order matters: the first category whose words match the title wins. Anything else is "Other".
 CATEGORIES = [
@@ -74,8 +77,31 @@ def regions(where):
     return found or ["Other"]
 
 
+# A country or region other than the Philippines/Asia in the title usually means you must live there.
+PLACE_IN_TITLE = re.compile(
+    r"\b(usa|united states|canada|uk|united kingdom|emea|latam|europe|benelux|belux|dach|nordics|"
+    r"boston|nyc|new york|toronto|bay area|california|texas|london|berlin|paris|"
+    r"poland|france|germany|spain|brazil|mexico|australia|us/ca)\b(?!\s*(hours|time|shift|timezone|clients?))",
+    re.I,
+)
+# Jobs that need a language most Filipino applicants don't speak.
+OTHER_LANGUAGE = re.compile(
+    r"german|french|spanish|dutch|italian|portuguese|japanese|korean|mandarin|cantonese|"
+    r"polish|swedish|norwegian|danish|finnish|turkish|arabic|hebrew|russian|czech|greek",
+    re.I,
+)
+
+
+def open_to_ph(j):
+    """True when a job hires worldwide or in Asia (which includes the Philippines)."""
+    reg = regions(j.get("where"))
+    return "Worldwide" in reg or "Asia" in reg
+
+
 def keep(j):
-    return bool(j.get("t", "").strip() and j.get("u", "").startswith("https://"))
+    title = j.get("t", "").strip()
+    return bool(title and j.get("u", "").startswith("https://") and open_to_ph(j)
+                and not PLACE_IN_TITLE.search(title) and not OTHER_LANGUAGE.search(title))
 
 
 def get(url):
@@ -99,6 +125,18 @@ def category(title):
 
 def iso(dt):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def pay_numbers(lo, hi, cur="USD", per=""):
+    """Raw pay for peso conversion on the site: [low, high, currency, period]."""
+    try:
+        lo, hi = float(lo or 0), float(hi or 0)
+    except (TypeError, ValueError):
+        return None
+    if not lo and not hi:
+        return None
+    per = (per or "").lower().replace("ly", "").replace("annual", "year").replace("dai", "day")
+    return [lo, hi or lo, (cur or "USD").upper(), per or "year"]
 
 
 def money(lo, hi, cur="USD", per=""):
@@ -160,6 +198,7 @@ def from_remoteok():
             "id": f"rok-{j.get('id')}",
             "t": j.get("position", ""), "c": j.get("company") or "Not named",
             "p": money(j.get("salary_min"), j.get("salary_max"), "USD", "year"),
+            "pn": pay_numbers(j.get("salary_min"), j.get("salary_max"), "USD", "year"),
             "s": "Remote OK", "u": j.get("url") or f"https://remoteok.com/remote-jobs/{j.get('slug', '')}",
             "posted": iso(posted), "where": j.get("location") or "Remote",
             "d": clean(j.get("description")),
@@ -186,10 +225,28 @@ def from_jobicy():
             "t": j.get("jobTitle", ""), "c": j.get("companyName") or "Not named",
             "p": money(j.get("salaryMin"), j.get("salaryMax"), j.get("salaryCurrency") or "USD",
                        (j.get("salaryPeriod") or "").replace("ly", "") if j.get("salaryPeriod") else ""),
+            "pn": pay_numbers(j.get("salaryMin"), j.get("salaryMax"), j.get("salaryCurrency") or "USD",
+                              j.get("salaryPeriod") or ""),
             "s": "Jobicy", "u": j.get("url", ""), "posted": iso(posted),
             "where": j.get("jobGeo") or "Remote", "d": clean(j.get("jobExcerpt")),
         })
     return jobs
+
+
+def exchange_rates(old_fx):
+    """US dollar rates for pesos and other currencies; refreshed at most every 12 hours."""
+    now = datetime.now(timezone.utc)
+    if old_fx and old_fx.get("at", "") >= iso(now - timedelta(hours=12)):
+        return old_fx
+    try:
+        data = json.loads(get(FX_URL))
+        rates = data.get("rates", {})
+        if rates.get("PHP"):
+            keepc = ["PHP", "USD", "EUR", "GBP", "AUD", "CAD", "SGD", "NZD", "INR", "CHF", "SEK", "PLN", "BRL", "MXN", "JPY"]
+            return {"at": iso(now), "rates": {c: rates[c] for c in keepc if c in rates}}
+    except Exception as e:
+        print("Exchange rates failed:", e, file=sys.stderr)
+    return old_fx or {}
 
 
 def main():
@@ -197,9 +254,11 @@ def main():
     cutoff = now - timedelta(days=MAX_AGE_DAYS)
     try:
         with open(OUT, encoding="utf-8") as f:
-            old = {j["id"]: j for j in json.load(f).get("jobs", [])}
+            saved = json.load(f)
+        old = {j["id"]: j for j in saved.get("jobs", [])}
+        old_fx = saved.get("fx", {})
     except (OSError, ValueError):
-        old = {}
+        old, old_fx = {}, {}
 
     fresh = from_wwr() + from_remoteok() + from_jobicy()
     jobs, seen = {}, set()
@@ -230,7 +289,7 @@ def main():
                  key=lambda j: j.get("posted", ""), reverse=True)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"updated": iso(now), "count": len(out), "jobs": out}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"updated": iso(now), "count": len(out), "fx": exchange_rates(old_fx), "jobs": out}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"Wrote {len(out)} jobs ({len(fresh)} read from the feeds)")
     if not fresh and not old:
         sys.exit(1)

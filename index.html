@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Remote Job Board</title>
-<meta name="description" content="Free remote job board for everyone. New online jobs from around the world every hour, filtered by where you live, plus 40 job site searches and a free AI application helper.">
-<meta property="og:title" content="Remote Job Board: online jobs from around the world">
-<meta property="og:description" content="New remote jobs every hour in tech, design, marketing, support, admin and more. Free, no sign-up.">
+<title>Pinoy Remote Jobs</title>
+<meta name="description" content="International remote jobs that Filipinos can actually get. Every job is open to the Philippines, with pay shown in pesos. Updated every hour, free, no sign-up.">
+<meta property="og:title" content="Pinoy Remote Jobs: international clients, from the Philippines">
+<meta property="og:description" content="International remote jobs open to Filipinos, with pay in pesos. Updated every hour.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 19px/1 "Familjen Grotesk",sans-serif;letter-spacing:-.01em;white-space:nowrap}
-.brand i{width:22px;height:22px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgb(255 201 60 / .18)}
+.brand i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgb(255 201 60 / .18)}
 .nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
 .nav a{color:#D6E7E1;text-decoration:none;font-weight:500;font-size:15px;padding:10px 12px;border-radius:999px;white-space:nowrap}
 .nav a:hover{color:#fff;background:rgb(255 255 255 / .08)}
@@ -54,11 +54,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media(max-width:720px){.nav a:not(.keep){display:none}}
 </style>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#"><i aria-hidden="true"></i>Remote Job Board</a>
+  <a class="brand" href="#"><i aria-hidden="true"></i>Pinoy Remote Jobs</a>
   <nav class="nav" aria-label="Main">
     <a href="#jobs" class="keep">Jobs</a>
     <a href="#more">More job sites</a>
     <a href="#apply">Apply with AI</a>
+    <a href="#start">Get paid</a>
     <a href="#safe">Stay safe</a>
     <a href="#jobs" class="saved keep" id="navSaved">Saved<b id="savedCount">0</b></a>
   </nav>
@@ -85,14 +86,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cities .t{font-variant-numeric:tabular-nums;font-weight:600}
 .cities .s{font-size:13px;color:#9DBDB4;min-width:8.5em;text-align:right}
 .cities .s.on{color:var(--sun)}
+.tip{margin:-6px 0 12px;font-size:14px;color:#C9DED7}
 .cities .s.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sun);margin-right:6px;vertical-align:1px}
 @media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="hero">
   <div class="wrap hgrid">
     <div>
-      <h1>Online jobs from around the world, for anyone, anywhere.</h1>
-      <p class="lead">New remote jobs every hour in tech, design, marketing, support, admin and more. Tell us where you live and see only the jobs you can actually apply for.</p>
+      <h1>International clients, from home in the Philippines.</h1>
+      <p class="lead">Every job here is open to Filipinos, with pay shown in pesos. New remote jobs every hour in VA and admin, support, design, marketing, tech and more. <span lang="fil">Para sa mga Pinoy na gustong magka-international client.</span></p>
       <ul class="facts">
         <li><b id="fCount">–</b>open jobs right now</li>
         <li><b id="fNew">–</b>added in the last 24 hours</li>
@@ -101,8 +103,9 @@ button,input,select,textarea{font:inherit;color:inherit}
       <div class="hcta"><a class="btn sun" href="#jobs">Browse jobs</a><a class="btn" href="#apply">Write my application</a></div>
     </div>
     <div class="clock" aria-live="off">
-      <h2>Your time and the world's</h2>
-      <div class="mnl"><b id="mnlTime">--:--</b><span id="mnlDay">Your time</span></div>
+      <h2>Philippine time vs your clients'</h2>
+      <div class="mnl"><b id="mnlTime">--:--</b><span id="mnlDay">Manila</span></div>
+      <p class="tip" id="tip"></p>
       <ul class="cities" id="cities"></ul>
     </div>
   </div>
@@ -139,6 +142,7 @@ select.sort{min-height:46px;border:1px solid var(--line);border-radius:999px;pad
 .right{text-align:right;display:grid;gap:4px;justify-items:end}
 .pay{font-weight:600;font-size:15px;white-space:nowrap}
 .ago{font-size:13px;color:var(--mute);white-space:nowrap}
+.peso{font-size:13.5px;font-weight:600;color:var(--link);white-space:nowrap}
 .star{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:var(--mute)}
 .star[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#1D1A0F}
 .empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:var(--r);color:var(--mute)}
@@ -146,16 +150,16 @@ select.sort{min-height:46px;border:1px solid var(--line);border-radius:999px;pad
 .credit{font-size:13.5px;color:var(--mute);margin-top:18px}
 .ftoggle{display:none}
 @media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.side{position:static;display:none;padding:16px;border:1px solid var(--line);border-radius:var(--r)}.side.open{display:grid}.ftoggle{display:inline-flex}}
-@media(max-width:560px){.job{grid-template-columns:40px minmax(0,1fr)}.logo{width:40px;height:40px;font-size:16px}.right{grid-column:2;justify-items:start;text-align:left;grid-auto-flow:column;justify-content:start;gap:12px;align-items:center}}
+@media(max-width:560px){.job{grid-template-columns:40px minmax(0,1fr)}.logo{width:40px;height:40px;font-size:16px}.right{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;text-align:left}}
 </style>
 <section class="jobs" id="jobs"><div class="wrap">
   <div class="jhead">
-    <h2 id="jTitle">Latest remote jobs</h2>
+    <h2 id="jTitle">Latest jobs open to Filipinos</h2>
     <button class="btn ftoggle" id="ftoggle" type="button" aria-expanded="false" aria-controls="side">Filters</button>
   </div>
   <div class="board">
     <aside class="side" id="side" aria-label="Filters">
-      <div><h3>Where you live</h3><div class="flist" id="fReg"></div></div>
+      <div><h3>Open to</h3><div class="flist" id="fReg"></div></div>
       <div><h3>Show</h3><div class="flist" id="fShow"></div></div>
       <div><h3>Job type</h3><div class="flist" id="fCat"></div></div>
       <div><h3>Posted</h3><div class="flist" id="fAge"></div></div>
@@ -169,7 +173,7 @@ select.sort{min-height:46px;border:1px solid var(--line);border-radius:999px;pad
       <p class="count" id="count"></p>
       <ul class="list" id="list"><li class="empty">Loading the latest jobs…</li></ul>
       <button class="btn more" id="more" type="button" hidden>Show more jobs</button>
-      <p class="credit">Jobs come from the public feeds of <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> and <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>. Every job links to its original post there.</p>
+      <p class="credit">Peso amounts are estimates using daily rates. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Jobs come from the public feeds of <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> and <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>. Every job links to its original post there.</p>
     </div>
   </div>
 </div></section>
@@ -218,12 +222,12 @@ textarea.inp{min-height:120px;resize:vertical;line-height:1.5}
 @media(max-width:860px){.row{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="sec" id="more"><div class="wrap">
-  <h2>Search 40 more job sites in one click</h2>
-  <p class="lead2">LinkedIn, Indeed, Upwork and regional boards don't share their listings, so search them directly. Pick a role and every link below updates.</p>
+  <h2>Find more international clients</h2>
+  <p class="lead2">OnlineJobs.ph, Upwork, LinkedIn and other big boards don't share their listings, so search them directly. Pick a role and every link below updates.</p>
   <div class="panel">
     <div class="row">
-      <div><label class="f" for="role">Job you want</label><input class="inp" id="role" value="customer support"></div>
-      <div><label class="f" for="loc">Location</label><input class="inp" id="loc" placeholder="City or country (optional)"></div>
+      <div><label class="f" for="role">Job you want</label><input class="inp" id="role" value="virtual assistant"></div>
+      <div><label class="f" for="loc">Your city</label><input class="inp" id="loc" placeholder="e.g. Cebu City" value="Philippines"></div>
       <div><label class="f" for="mode">Work type</label><select class="inp" id="mode"><option value="remote">Remote</option><option value="onsite">Onsite</option><option value="any">Either</option></select></div>
     </div>
     <div class="chips" id="roles" aria-label="Popular roles"></div>
@@ -256,7 +260,7 @@ details.prof[open] summary{margin-bottom:12px}
         <div class="steps">
           <div><label class="f" for="skills">Skills and tools</label><input class="inp" id="skills" placeholder="The tools and skills you're good at"></div>
           <div class="two">
-            <div><label class="f" for="hours">Hours you can work</label><input class="inp" id="hours" placeholder="e.g. 9 AM–5 PM my time, or US hours"></div>
+            <div><label class="f" for="hours">Hours you can work</label><input class="inp" id="hours" placeholder="e.g. 9 PM–5 AM PHT (US hours)"></div>
             <div><label class="f" for="setup">Remote setup</label><input class="inp" id="setup" placeholder="100 Mbps fiber, backup data, laptop"></div>
           </div>
           <div><label class="f" for="cv">Resume or experience</label><textarea class="inp" id="cv" placeholder="Paste your resume, or list your jobs, education and results. Only real facts: the AI uses exactly what you give it."></textarea></div>
@@ -275,6 +279,28 @@ details.prof[open] summary{margin-bottom:12px}
   </div>
 </div></section>
 
+<!-- Get paid -->
+<style>
+.start{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px;list-style:none;padding:0}
+.start li{border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.start b{display:block;font:600 18px/1.3 "Familjen Grotesk",sans-serif;margin-bottom:6px}
+.start p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:860px){.start{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.start{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="start"><div class="wrap">
+  <h2>Landing and getting paid by foreign clients</h2>
+  <p class="lead2">The practical side of working for clients abroad from the Philippines.</p>
+  <ul class="start">
+    <li><b>Show proof, not just a resume</b><p>Clients hire from samples. Keep 3 to 6 of your best pieces in a simple portfolio link and send the ones that match each job.</p></li>
+    <li><b>Pick your time zone on purpose</b><p>US clients usually mean a night shift in the Philippines. Australian and Asian clients mostly work your daytime. Apply to what you can keep up long term.</p></li>
+    <li><b>Have a way to receive dollars</b><p>Foreign clients commonly pay through Wise, Payoneer, PayPal or their platform. Compare fees and exchange rates before you choose, and link one to your local bank or e-wallet.</p></li>
+    <li><b>Prepare for brownouts and slow internet</b><p>Clients ask about this. A backup connection, like mobile data, and a power backup plan for your router and laptop make you easier to hire.</p></li>
+    <li><b>Register as a freelancer</b><p>Income from foreign clients is still taxable in the Philippines. Freelancers are expected to register with the <a href="https://www.bir.gov.ph" target="_blank" rel="noopener">BIR</a>; an accountant can help you set it up.</p></li>
+    <li><b>Ask for clear terms</b><p>Before you start, agree in writing on your rate, hours, payday, payment method and who pays transfer fees.</p></li>
+  </ul>
+</div></section>
+
 <!-- Stay safe -->
 <style>
 .safe{background:var(--mint)}
@@ -289,9 +315,9 @@ details.prof[open] summary{margin-bottom:12px}
   <h2>Spot a job scam before it costs you</h2>
   <p class="lead2">Real employers never charge you to work for them. Walk away when you see any of these.</p>
   <ul class="flags">
-    <li><b>They ask you to pay</b><p>Training fees, "registration", a starter kit, or equipment you must buy from them.</p></li>
+    <li><b>They ask you to pay</b><p>Training or "processing" fees, a GCash deposit, a starter kit, or equipment you must buy from them.</p></li>
     <li><b>Chat-only recruiters</b><p>Interviews only on Telegram or WhatsApp, from a stranger with no company website.</p></li>
-    <li><b>Task and crypto jobs</b><p>Paid to like posts, rate products or "boost orders", often with a deposit to unlock earnings.</p></li>
+    <li><b>Task and crypto jobs</b><p>Paid to like posts, rate products or "boost orders", then asked to top up via GCash or crypto to unlock your earnings.</p></li>
     <li><b>Your ID or bank login, too early</b><p>Requests for IDs, bank or e-wallet logins, or one-time codes before a real interview.</p></li>
     <li><b>Pay too good to be true</b><p>Very high pay for simple, vague work, with pressure to start today.</p></li>
     <li><b>Huge unpaid tests</b><p>A "test" that is really finished client work, like a week of posts or a full video.</p></li>
@@ -306,8 +332,8 @@ details.prof[open] summary{margin-bottom:12px}
 .foot .brand{margin-bottom:10px}
 </style>
 <footer class="foot"><div class="wrap">
-  <div><a class="brand" href="#"><i aria-hidden="true"></i>Remote Job Board</a><p style="margin:0;max-width:46ch">A free board of remote jobs from around the world, for everyone. Updated every hour.</p></div>
-  <div><p style="margin:0">Jobs from <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> and <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>.<br>Never pay to apply for a job.</p></div>
+  <div><a class="brand" href="#"><i aria-hidden="true"></i>Pinoy Remote Jobs</a><p style="margin:0;max-width:46ch">Free international remote jobs for Filipinos. Every job is open to the Philippines. Updated every hour.</p></div>
+  <div><p style="margin:0">Rates By <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Exchange Rate API</a>.<br>Jobs from <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> and <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>.<br>Never pay to apply for a job.</p></div>
 </div></footer>
 
 <script>
@@ -319,35 +345,36 @@ const ago=iso=>{const m=(Date.now()-Date.parse(iso))/60000;if(!isFinite(m))retur
 const PALETTE=['#0E3B36','#2F5D50','#7A4E2D','#3B4A7A','#6A3D5A','#2E6E83','#8A5A12','#45602A'];
 const tint=s=>PALETTE[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%PALETTE.length];
 
-/* clock strip: the visitor's own time against major hiring cities */
+/* clock strip: Philippine time against client cities */
 const fmt=(tz,o)=>new Intl.DateTimeFormat('en-US',{timeZone:tz,...o});
-let MY='UTC';try{MY=Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){}
-const myCity=MY.split('/').pop().replace(/_/g,' ');
-const offset=tz=>fmt(tz,{hour:'numeric',minute:'numeric',hour12:false}).format(new Date());
-const CITIES=[['New York','America/New_York'],['London','Europe/London'],['Berlin','Europe/Berlin'],['Manila','Asia/Manila'],['Sydney','Australia/Sydney'],['Los Angeles','America/Los_Angeles']].filter(([,tz])=>offset(tz)!==offset(MY)).slice(0,4);
+const CITIES=[['New York','America/New_York'],['Los Angeles','America/Los_Angeles'],['London','Europe/London'],['Sydney','Australia/Sydney']];
 function tick(){
   const now=new Date();
-  $('mnlTime').textContent=fmt(MY,{hour:'numeric',minute:'2-digit'}).format(now);
-  $('mnlDay').textContent=myCity+', '+fmt(MY,{weekday:'long'}).format(now);
-  const myDay=fmt(MY,{day:'numeric'}).format(now);
+  $('mnlTime').textContent=fmt('Asia/Manila',{hour:'numeric',minute:'2-digit'}).format(now);
+  $('mnlDay').textContent='Manila, '+fmt('Asia/Manila',{weekday:'long'}).format(now);
+  const mDay=fmt('Asia/Manila',{day:'numeric'}).format(now);
+  let open=[];
   $('cities').innerHTML=CITIES.map(([n,tz])=>{
     const h=+fmt(tz,{hour:'numeric',hour12:false}).format(now)%24,wd=fmt(tz,{weekday:'short'}).format(now);
-    const work=h>=9&&h<17&&!['Sat','Sun'].includes(wd);
-    const day=fmt(tz,{day:'numeric'}).format(now)===myDay?'':' '+wd;
+    const work=h>=9&&h<17&&!['Sat','Sun'].includes(wd);if(work)open.push(n);
+    const day=fmt(tz,{day:'numeric'}).format(now)===mDay?'':' '+wd;
     return '<li><span>'+n+'</span><span class="t">'+fmt(tz,{hour:'numeric',minute:'2-digit'}).format(now)+esc(day)+'</span><span class="s'+(work?' on':'')+'">'+(work?'Office hours':h>=17&&h<22?'After hours':h>=22||h<6?'Night':'Morning')+'</span></li>'}).join('');
+  $('tip').textContent=open.length?'Clients in '+open.join(' and ')+' are at work right now.':'US clients work during your night (about 9 PM to 5 AM PHT).';
 }
 tick();setInterval(tick,30000);
 
 /* jobs */
-let JOBS=[],saved=new Set(store.get('vjb-saved',[])),f={reg:store.get('rjb-reg','All'),show:'all',cat:'All',age:'any',src:'All'},shown=30;
-const REGS=['Worldwide','North America','Latin America','UK & Ireland','Europe','Asia','Oceania','Africa','Middle East'];
-const canApply=(j,r)=>r==='All'||(j.reg||['Worldwide']).includes('Worldwide')||(j.reg||[]).includes(r);
+let JOBS=[],FX={},saved=new Set(store.get('vjb-saved',[])),f={reg:'All',show:'all',cat:'All',age:'any',src:'All'},shown=30;
+const isWorld=j=>(j.reg||['Worldwide']).includes('Worldwide');
+const canApply=(j,r)=>r==='All'||(r==='Worldwide'?isWorld(j):!isWorld(j));
 const AGES=[['any','Any time',Infinity],['1','Last 24 hours',1],['3','Last 3 days',3],['7','Last 7 days',7]];
+const php=j=>{const n=j.pn,r=FX.rates||{};if(!n||!r.PHP||!r[n[2]])return'';const k=r.PHP/r[n[2]];let lo=n[0]*k,hi=n[1]*k,per=n[3];if(per==='year'){lo/=12;hi/=12;per='month'}else if(per==='week'){lo*=4.33;hi*=4.33;per='month'}
+ const f=x=>x>=1000?Math.round(x/1000).toLocaleString('en-US')+'k':Math.round(x).toLocaleString('en-US');return '≈ ₱'+f(lo)+(hi>lo?'–'+f(hi):'')+({month:'/mo',hour:'/hr',day:'/day'}[per]||'')};
 const ageDays=j=>(Date.now()-Date.parse(j.posted||j.found))/864e5;
-function opts(el,list,key){$(el).innerHTML=list.map(([v,l,n])=>'<button type="button" class="fopt" data-k="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+(f[key]===v)+'">'+esc(l)+(n!=null?'<span>'+n+'</span>':'')+'</button>').join('')}
+function opts(el,list,key){$(el).innerHTML=list.map(([v,l,n])=>'<button type="button" class="fopt" data-k="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+(f[key]===v)+'">'+esc(l)+(n!=null?'<span>'+Number(n).toLocaleString('en-US')+'</span>':'')+'</button>').join('')}
 function filters(){
   const cats={},srcs={};JOBS.forEach(j=>{cats[j.cat]=(cats[j.cat]||0)+1;srcs[j.s]=(srcs[j.s]||0)+1});
-  opts('fReg',[['All','Show every job',JOBS.length],['Worldwide','Open to anyone',JOBS.filter(j=>(j.reg||['Worldwide']).includes('Worldwide')).length],...REGS.slice(1).map(r=>[r,r,JOBS.filter(j=>canApply(j,r)).length])],'reg');
+  opts('fReg',[['All','All jobs here',JOBS.length],['Worldwide','Anywhere in the world',JOBS.filter(isWorld).length],['Asia','Asia and the Philippines',JOBS.filter(j=>!isWorld(j)).length]],'reg');
   opts('fShow',[['all','All jobs',JOBS.length],['saved','Saved jobs',[...saved].filter(id=>JOBS.some(j=>j.id===id)).length],['pay','Pay posted',JOBS.filter(j=>j.p).length]],'show');
   opts('fCat',[['All','All types',JOBS.length],...Object.keys(cats).sort().map(c=>[c,c,cats[c]])],'cat');
   opts('fAge',AGES.map(([v,l,d])=>[v,l,JOBS.filter(j=>ageDays(j)<=d).length]),'age');
@@ -356,7 +383,7 @@ function filters(){
 }
 function visible(){
   const q=$('q').value.trim().toLowerCase(),maxAge=AGES.find(a=>a[0]===f.age)[2];
-  let l=JOBS.filter(j=>(f.reg==='Worldwide'?(j.reg||['Worldwide']).includes('Worldwide'):canApply(j,f.reg))&&(f.show!=='saved'||saved.has(j.id))&&(f.show!=='pay'||j.p)&&(f.cat==='All'||j.cat===f.cat)&&(f.src==='All'||j.s===f.src)&&ageDays(j)<=maxAge&&(!q||[j.t,j.c,j.cat,j.d,j.p].join(' ').toLowerCase().includes(q)));
+  let l=JOBS.filter(j=>canApply(j,f.reg)&&(f.show!=='saved'||saved.has(j.id))&&(f.show!=='pay'||j.p)&&(f.cat==='All'||j.cat===f.cat)&&(f.src==='All'||j.s===f.src)&&ageDays(j)<=maxAge&&(!q||[j.t,j.c,j.cat,j.d,j.p].join(' ').toLowerCase().includes(q)));
   const s=$('sort').value;
   if(s==='pay')l.sort((a,b)=>(!!b.p)-(!!a.p)||(b.posted||'').localeCompare(a.posted||''));
   else if(s==='az')l.sort((a,b)=>(a.c||'').localeCompare(b.c||''));
@@ -365,17 +392,17 @@ function visible(){
 }
 function render(){
   const l=visible();
-  $('jTitle').textContent=f.show==='saved'?'Your saved jobs':f.cat!=='All'?f.cat+' jobs':f.reg==='All'?'Latest remote jobs':f.reg==='Worldwide'?'Jobs open to anyone':'Jobs you can get from '+f.reg;
-  $('count').textContent=l.length+(l.length===1?' job':' jobs')+(JOBS.length&&l.length!==JOBS.length?' of '+JOBS.length:'');
+  $('jTitle').textContent=f.show==='saved'?'Your saved jobs':f.cat!=='All'?f.cat+' jobs':'Latest jobs open to Filipinos';
+  $('count').textContent=l.length.toLocaleString('en-US')+(l.length===1?' job':' jobs')+(JOBS.length&&l.length!==JOBS.length?' of '+JOBS.length.toLocaleString('en-US'):'');
   if(!l.length){$('list').innerHTML='<li class="empty">'+(f.show==='saved'?'No saved jobs yet. Tap the star on any job to keep it here.':JOBS.length?'No jobs match these filters. Clear the search or pick "All types".':'No jobs yet. The next hourly check will add some.')+'</li>';$('more').hidden=true;return}
   $('list').innerHTML=l.slice(0,shown).map(j=>{const isNew=ageDays(j)<1;
     return '<li><div class="job" role="button" tabindex="0" data-id="'+esc(j.id)+'"><div class="logo" style="background:'+tint(j.c)+'" aria-hidden="true">'+esc((j.c||'?').trim().charAt(0).toUpperCase())+'</div>'
-    +'<div><h3>'+esc(j.t)+'</h3><div class="co">'+esc(j.c||'Company not named')+'</div><div class="tags">'+(isNew?'<span class="tag new">New</span>':'')+'<span class="tag">'+esc(j.cat)+'</span><span class="tag">'+esc((j.reg||['Worldwide']).includes('Worldwide')?'Open worldwide':(j.where||'Remote'))+'</span></div></div>'
-    +'<div class="right"><span class="pay">'+esc(j.p||'Pay not posted')+'</span><span class="ago">'+esc(ago(j.posted||j.found))+'</span><button class="star" type="button" data-star="'+esc(j.id)+'" aria-pressed="'+saved.has(j.id)+'" aria-label="Save job">★</button></div></div></li>'}).join('');
+    +'<div><h3>'+esc(j.t)+'</h3><div class="co">'+esc(j.c||'Company not named')+'</div><div class="tags">'+(isNew?'<span class="tag new">New</span>':'')+'<span class="tag">'+esc(j.cat)+'</span><span class="tag">'+esc(isWorld(j)?'Open worldwide':(/philippines/i.test(j.where||'')?'Philippines only':'Asia only'))+'</span></div></div>'
+    +'<div class="right"><span class="pay">'+esc(j.p||'Pay not posted')+'</span>'+(php(j)?'<span class="peso">'+esc(php(j))+'</span>':'')+'<span class="ago">'+esc(ago(j.posted||j.found))+'</span><button class="star" type="button" data-star="'+esc(j.id)+'" aria-pressed="'+saved.has(j.id)+'" aria-label="Save job">★</button></div></div></li>'}).join('');
   $('more').hidden=l.length<=shown;
 }
 function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);store.set('vjb-saved',[...saved]);filters();render();if($('drawer').dataset.id===id)openJob(id)}
-$('side').addEventListener('click',e=>{const b=e.target.closest('.fopt');if(!b)return;f[b.dataset.k]=b.dataset.v;if(b.dataset.k==='reg')store.set('rjb-reg',b.dataset.v);shown=30;filters();render()});
+$('side').addEventListener('click',e=>{const b=e.target.closest('.fopt');if(!b)return;f[b.dataset.k]=b.dataset.v;shown=30;filters();render()});
 $('navSaved').addEventListener('click',()=>{f.show='saved';filters();render()});
 $('q').addEventListener('input',()=>{shown=30;render()});
 $('sort').addEventListener('change',render);
@@ -391,7 +418,7 @@ function openJob(id){
   const u=/^https:\/\//.test(j.u)?j.u:'';
   $('drawer').dataset.id=id;$('dSrc').textContent='From '+j.s;
   $('dBody').innerHTML='<div class="logo" style="background:'+tint(j.c)+'">'+esc((j.c||'?').charAt(0).toUpperCase())+'</div><h2 id="dTitle">'+esc(j.t)+'</h2><div class="muted">'+esc(j.c||'Company not named')+'</div>'
-   +'<dl class="dl"><dt>Pay</dt><dd>'+esc(j.p||'Not posted')+'</dd><dt>Open to</dt><dd>'+esc(j.where||'Remote')+'</dd><dt>Type</dt><dd>'+esc(j.cat)+'</dd><dt>Posted</dt><dd>'+esc(ago(j.posted||j.found))+'</dd></dl>'
+   +'<dl class="dl"><dt>Pay</dt><dd>'+esc(j.p||'Not posted')+(php(j)?' <span class="peso">('+esc(php(j))+')</span>':'')+'</dd><dt>Open to</dt><dd>'+esc(j.where||'Remote')+'</dd><dt>Type</dt><dd>'+esc(j.cat)+'</dd><dt>Posted</dt><dd>'+esc(ago(j.posted||j.found))+'</dd></dl>'
    +'<div class="dacts"><a class="btn sun" href="'+esc(u)+'" target="_blank" rel="noopener">View and apply on '+esc(j.s)+'</a><button class="btn" type="button" id="dHelp">Help me apply</button><button class="btn" type="button" id="dSave">'+(saved.has(id)?'Saved ★':'Save job')+'</button></div>'
    +(j.d?'<p class="desc">'+esc(j.d)+(j.d.length>=290?'…':'')+'</p><p class="note">This is a short preview. Read the full post on '+esc(j.s)+'.</p>':'')
    +'<p class="warn">Check the employer before you share personal details, and never pay to apply.</p>';
@@ -407,8 +434,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.class
 async function load(){
   try{
     const r=await fetch('data/jobs.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
-    const d=await r.json();JOBS=d.jobs||[];
-    $('fCount').textContent=JOBS.length;$('fNew').textContent=JOBS.filter(j=>ageDays(j)<1).length;$('fUpd').textContent=ago(d.updated)||'–';
+    const d=await r.json();JOBS=d.jobs||[];FX=d.fx||{};
+    $('fCount').textContent=JOBS.length.toLocaleString('en-US');$('fNew').textContent=JOBS.filter(j=>ageDays(j)<1).length;$('fUpd').textContent=ago(d.updated)||'–';
     filters();render();
   }catch(e){if(!JOBS.length)$('list').innerHTML='<li class="empty">The job list didn\'t load. Check your connection and refresh the page.</li>'}
 }
@@ -417,53 +444,40 @@ load();setInterval(load,15*60000);
 /* job sites */
 const enc=encodeURIComponent,dash=s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),g=(site,q)=>'https://www.google.com/search?q='+enc('site:'+site+' '+q);
 const SITES=[
- ['Everywhere','Whole web, past week','Google',(r,l,m)=>'https://www.google.com/search?tbs=qdr:w&q='+enc('hiring '+r+(m==='remote'?' remote':'')+(l?' '+l:''))],
- ['Everywhere','Google Jobs','Many boards at once',(r,l,m)=>'https://www.google.com/search?ibp=htl;jobs&q='+enc(r+' jobs '+(m==='remote'?'remote ':'')+l)],
- ['Everywhere','LinkedIn Jobs','linkedin.com',(r,l,m)=>'https://www.linkedin.com/jobs/search/?keywords='+enc(r)+'&location='+enc(l||'Worldwide')+(m==='remote'?'&f_WT=2':'')],
- ['Everywhere','Indeed','indeed.com',(r,l,m)=>'https://www.indeed.com/jobs?q='+enc(r)+'&l='+enc(m==='remote'?'Remote':l)],
- ['Everywhere','Glassdoor','glassdoor.com',r=>'https://www.glassdoor.com/Job/jobs.htm?sc.keyword='+enc(r)],
- ['Everywhere','ZipRecruiter','US and UK',(r,l,m)=>'https://www.ziprecruiter.com/jobs-search?search='+enc(r)+'&location='+enc(m==='remote'?'Remote':l)],
- ['Everywhere','Monster','via Google',r=>g('monster.com',r)],
+ ['Made for Filipinos','OnlineJobs.ph','Top site for Pinoy remote workers',r=>'https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword='+enc(r)],
+ ['Made for Filipinos','VirtualStaff.ph','Filipino remote jobs',r=>g('virtualstaff.ph',r)],
+ ['Made for Filipinos','JobStreet','Remote and local PH jobs',r=>'https://ph.jobstreet.com/'+dash(r)+'-jobs/remote'],
+ ['Made for Filipinos','Indeed Philippines','Remote filter',r=>'https://ph.indeed.com/jobs?q='+enc(r)+'&l=Remote'],
+ ['Made for Filipinos','Kalibrr','via Google',r=>g('kalibrr.com',r+' remote')],
+ ['Made for Filipinos','Bossjob','via Google',r=>g('bossjob.ph',r+' remote')],
+ ['Made for Filipinos','Facebook job posts','Public posts via Google',r=>'https://www.google.com/search?tbs=qdr:w&q='+enc('site:facebook.com hiring '+r+' Filipino remote')],
+ ['Freelance platforms','Upwork','upwork.com',r=>'https://www.upwork.com/nx/search/jobs/?q='+enc(r)],
+ ['Freelance platforms','Freelancer','via Google',r=>g('freelancer.com/projects',r)],
+ ['Freelance platforms','Contra','Independent work',r=>g('contra.com',r)],
+ ['Freelance platforms','Behance Jobs','Creative roles',r=>g('behance.net/joblist',r)],
+ ['Freelance platforms','Dribbble Jobs','Design roles',r=>g('dribbble.com/jobs',r)],
+ ['Agencies that hire Filipinos','Wing Assistant','Remote assistants',r=>g('wingassistant.com',r+' careers')],
+ ['Agencies that hire Filipinos','MyOutDesk','Real estate and healthcare',r=>g('myoutdesk.com',r+' careers')],
+ ['Agencies that hire Filipinos','Cyberbacker','VA company',r=>g('cyberbacker.com',r+' careers')],
+ ['Agencies that hire Filipinos','Somewhere','Remote staffing',r=>g('somewhere.com',r)],
+ ['Agencies that hire Filipinos','Any staffing agency','Google, past month',r=>'https://www.google.com/search?tbs=qdr:m&q='+enc('Philippines remote staffing hiring '+r)],
  ['Remote boards','We Work Remotely','weworkremotely.com',r=>'https://weworkremotely.com/remote-jobs/search?term='+enc(r)],
  ['Remote boards','Remote OK','remoteok.com',r=>'https://remoteok.com/remote-'+dash(r)+'-jobs'],
- ['Remote boards','Remotive','via Google',r=>g('remotive.com',r)],
- ['Remote boards','Himalayas','via Google',r=>g('himalayas.app/jobs',r)],
+ ['Remote boards','Himalayas','via Google',r=>g('himalayas.app/jobs',r+' philippines')],
  ['Remote boards','Working Nomads','via Google',r=>g('workingnomads.com',r)],
- ['Remote boards','FlexJobs','via Google',r=>g('flexjobs.com',r)],
- ['Remote boards','Remote.co','via Google',r=>g('remote.co',r)],
  ['Remote boards','Hubstaff Talent','via Google',r=>g('talent.hubstaff.com',r)],
  ['Remote boards','Hiring Cafe','hiring.cafe',()=>'https://hiring.cafe/'],
- ['Freelance','Upwork','upwork.com',r=>'https://www.upwork.com/nx/search/jobs/?q='+enc(r)],
- ['Freelance','Freelancer','via Google',r=>g('freelancer.com/projects',r)],
- ['Freelance','Wellfound','Startups',r=>g('wellfound.com',r)],
- ['Freelance','Behance Jobs','Creative roles',r=>g('behance.net/joblist',r)],
- ['Freelance','Dribbble Jobs','Design roles',r=>g('dribbble.com/jobs',r)],
- ['Freelance','Contra','Independent work',r=>g('contra.com',r)],
- ['By region','OnlineJobs.ph','Philippines',r=>'https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword='+enc(r)],
- ['By region','JobStreet','Southeast Asia',r=>'https://ph.jobstreet.com/'+dash(r)+'-jobs'],
- ['By region','Naukri','India',r=>g('naukri.com',r)],
- ['By region','Seek','Australia and New Zealand',r=>g('seek.com.au',r)],
- ['By region','Reed','United Kingdom',r=>g('reed.co.uk',r)],
- ['By region','StepStone','Europe',r=>g('stepstone.de',r)],
- ['By region','EURES','European Union',r=>g('eures.europa.eu',r)],
- ['By region','Computrabajo','Latin America',r=>g('computrabajo.com',r)],
- ['By region','Bayt','Middle East',r=>g('bayt.com',r)],
- ['By region','Jobberman','Africa',r=>g('jobberman.com',r)],
- ['By region','Job Bank','Canada',r=>g('jobbank.gc.ca',r)],
- ['Assistant agencies','BELAY','US clients',r=>g('belaysolutions.com',r+' careers')],
- ['Assistant agencies','Boldly','Premium assistants',r=>g('boldly.com',r+' careers')],
- ['Assistant agencies','Time Etc','UK and US clients',r=>g('timeetc.com',r+' careers')],
- ['Assistant agencies','Wing Assistant','Remote assistants',r=>g('wingassistant.com',r+' careers')],
- ['Assistant agencies','MyOutDesk','Real estate and healthcare',r=>g('myoutdesk.com',r+' careers')],
- ['Assistant agencies','Somewhere','Remote staffing',r=>g('somewhere.com',r)],
- ['Assistant agencies','Any remote agency','Google, past month',r=>'https://www.google.com/search?tbs=qdr:m&q='+enc('remote staffing agency hiring '+r)]
+ ['Everywhere','LinkedIn Jobs','Remote, Philippines',r=>'https://www.linkedin.com/jobs/search/?keywords='+enc(r)+'&location=Philippines&f_WT=2'],
+ ['Everywhere','Google Jobs','Many boards at once',r=>'https://www.google.com/search?ibp=htl;jobs&q='+enc(r+' remote jobs Philippines')],
+ ['Everywhere','Whole web, past week','Google',r=>'https://www.google.com/search?tbs=qdr:w&q='+enc('hiring remote '+r+' Philippines OR worldwide')],
+ ['Everywhere','Glassdoor','glassdoor.com',r=>'https://www.glassdoor.com/Job/jobs.htm?sc.keyword='+enc(r+' remote')]
 ];
-const ROLES=['customer support','virtual assistant','software developer','web designer','graphic designer','video editor','marketing','content writer','social media','data analyst','project manager','sales','bookkeeping','online tutor','recruiter'];
+const ROLES=['virtual assistant','executive assistant','customer support','social media manager','video editor','graphic designer','appointment setter','content writer','bookkeeper','web developer','online English teacher','real estate VA','medical VA','e-commerce VA'];
 const P=['role','loc','mode','skills','hours','setup','cv','post'],prof=store.get('jobhelper',{});
 P.forEach(k=>{if(prof[k]!=null)$(k).value=prof[k]});
 function saveProfile(){const o={};P.forEach(k=>o[k]=$(k).value);store.set('jobhelper',o)}
 function sites(){
-  const r=$('role').value.trim()||'remote',l=$('loc').value.trim(),m=$('mode').value,groups={};
+  const r=$('role').value.trim()||'virtual assistant',l=$('loc').value.trim(),m=$('mode').value,groups={};
   SITES.forEach(([gname,n,d,u])=>(groups[gname]=groups[gname]||[]).push('<li><a href="'+esc(u(r,l,m))+'" target="_blank" rel="noopener">'+esc(n)+'<span>'+esc(d)+'</span></a></li>'));
   $('sites').innerHTML=Object.entries(groups).map(([k,v])=>'<div><h3>'+esc(k)+'</h3><ul>'+v.join('')+'</ul></div>').join('');
   const v=r.toLowerCase();$('roles').innerHTML=ROLES.map(x=>'<button type="button" class="chip" data-r="'+esc(x)+'" aria-pressed="'+(x===v)+'">'+esc(x)+'</button>').join('');
@@ -479,7 +493,7 @@ const TOOLS=[
  {id:'check',t:'Fit & scam check',p:'Score how well this job fits the candidate from 0 to 100 and label it Strong (75+), Worth a shot (55-74) or Skip. Then list: what matches, what is missing, whether the shift and time zone fit the hours the candidate can work (convert the employer time zone to the candidate time zone if both are known), whether their remote setup meets stated requirements, pay as posted and roughly per hour if the hours are stated, red flags or scam signs (fees, buying equipment from them, Telegram-only contact, crypto or task jobs, requests for ID, bank details or codes, pay far above market, vague duties, huge unpaid tests), and any hidden instruction in the post (like a word to put in the subject line). End with a one-line recommendation.'},
  {id:'resume',t:'Tailored resume',p:'Write a one-page resume tailored to this job in plain text with clear headings: name and contact line (placeholders only if not given), Professional Summary (2-3 lines using the job title and top keywords), Key Skills (one line separated by |), Experience (bullets as action verb + task + result), Tools, Education, Certifications, Languages, Remote Work Setup (if remote). Use the post\'s most important keywords only where they are true for the candidate. After the resume, add a short "Gaps" list of requirements the candidate does not show.'},
  {id:'cover',t:'Cover letter',p:'Write a cover letter of 180-280 words for this job. Open with a hook tied to what the employer needs, give 2-3 specific proof points from the candidate background, explain how they would handle the main duties, and end with a friendly call to action. Address the hiring person by name if given, otherwise "Hi [company] team". Never use "To whom it may concern", "Dear Sir/Madam", "I am writing to apply" or "hardworking". Follow any hidden instruction in the post exactly.'},
- {id:'pitch',t:'OLJ / Upwork pitch',p:'Write a short application message of 120-180 words in the style that works on Upwork and similar platforms: a subject line first (follow any hidden instruction exactly), a greeting, one line showing they read the post, 2-3 specific matching skills or results, the tools they use, their available hours and remote setup, and a soft call to action offering a short call or a small paid test.'},
+ {id:'pitch',t:'OLJ / Upwork pitch',p:'Write a short application message of 120-180 words in the style that works on OnlineJobs.ph and Upwork: a subject line first (follow any hidden instruction exactly), a greeting, one line showing they read the post, 2-3 specific matching skills or results, the tools they use, their available hours and remote setup, and a soft call to action offering a short call or a small paid test.'},
  {id:'answers',t:'Application answers',p:'Answer each application or screening question in the post, in order, honestly and briefly (2-5 sentences each), using only the candidate background, hours and setup. For rate or salary questions do not invent a number: write [your rate] and one sentence on how to decide it. If no questions are found, list the questions employers most often ask for this role, with suggested answers.'},
  {id:'interview',t:'Interview prep',p:'Prepare the candidate for an interview for this job: 10 likely questions, each with a short suggested answer in STAR form built only from the candidate background (mark where they should add a personal story). For remote roles include time zone and availability, communication and updates, confidential information, juggling tasks, tools, and internet or power outages. Add 3 smart questions to ask the employer, how to handle a rate question, what a typical test task looks like and how to do it well, and a checklist for the day.'}
 ];
@@ -490,7 +504,7 @@ $('go').addEventListener('click',()=>{
   const post=$('post').value.trim(),cv=$('cv').value.trim();
   if(post.length<40){$('stat').textContent='Paste the full job post first.';$('post').focus();return}
   if(tool.id!=='check'&&cv.length<40){$('stat').textContent='Add your resume or experience under "Your details" first.';$('prof').open=true;$('cv').focus();return}
-  $('out').textContent='You are a careful career coach. '+tool.p+'\n\nRules: use only facts from the candidate information. Never invent employers, clients, numbers, degrees or certifications. Plain text, no tables.\n\nCANDIDATE\nTarget role: '+$('role').value+'\nLocation: '+$('loc').value+' ('+$('mode').value+')\nSkills: '+($('skills').value||'(not given)')+'\nHours they can work: '+($('hours').value||'(not given)')+'\nRemote setup: '+($('setup').value||'(not given)')+'\nResume / experience:\n'+(cv||'(not given)')+'\n\nJOB POST\n'+post;
+  $('out').textContent='You are a careful career coach. '+tool.p+'\n\nRules: use only facts from the candidate information. Never invent employers, clients, numbers, degrees or certifications. Plain text, no tables.\n\nCANDIDATE\nTarget role: '+$('role').value+'\nLocation: '+($('loc').value||'Philippines')+', Philippines time zone (PHT, UTC+8), wants remote work for international clients\nSkills: '+($('skills').value||'(not given)')+'\nHours they can work: '+($('hours').value||'(not given)')+'\nRemote setup: '+($('setup').value||'(not given)')+'\nResume / experience:\n'+(cv||'(not given)')+'\n\nJOB POST\n'+post;
   $('stat').textContent='Prompt ready. Copy it, open an AI below, paste and send.';
 });
 $('copy').addEventListener('click',async()=>{if(!$('out').textContent){$('stat').textContent='Build your prompt first.';return}try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text to copy'}setTimeout(()=>$('copy').textContent='Copy prompt',1800)});
