@@ -1,0 +1,211 @@
+"""Fetch remote jobs from free, public job feeds and write data/jobs.json.
+
+Sources (each asks for attribution and a link back, which the site gives):
+  - We Work Remotely public RSS feeds  https://weworkremotely.com/remote-job-rss-feed
+  - Remote OK public API              https://remoteok.com/api
+  - Jobicy public API                 https://jobicy.com/api/jobs
+
+Runs with plain Python 3 (no packages to install). GitHub Actions runs it every hour.
+"""
+import json
+import os
+import re
+import sys
+import html
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+
+UA = "VAJobBoard/1.0 (+https://github.com) job feed reader"
+OUT = os.path.join(os.path.dirname(__file__), "..", "data", "jobs.json")
+MAX_AGE_DAYS = 14
+
+WWR_FEEDS = [
+    "https://weworkremotely.com/categories/remote-customer-support-jobs.rss",
+    "https://weworkremotely.com/categories/remote-sales-and-marketing-jobs.rss",
+    "https://weworkremotely.com/categories/remote-management-and-finance-jobs.rss",
+    "https://weworkremotely.com/categories/remote-design-jobs.rss",
+    "https://weworkremotely.com/remote-jobs.rss",
+]
+REMOTEOK_URL = "https://remoteok.com/api"
+JOBICY_URL = "https://jobicy.com/api/jobs?count=100"
+
+# Order matters: the first category whose words match the title wins.
+CATEGORIES = [
+    ("Healthcare VA", r"medical|healthcare|health care|dental|clinic|patient|credentialing|insurance verif|scribe|nurs"),
+    ("Executive & admin", r"executive assistant|\bea\b|admin|administrative|office manager|operations assistant|personal assistant|legal assistant|paralegal|coordinator|scheduler|dispatcher"),
+    ("Sales & appointment setting", r"appointment setter|cold call|lead gen|sales development|\bsdr\b|\bbdr\b|outbound|inside sales|telemarket"),
+    ("Customer support", r"customer|support|success|help ?desk|service rep|chat agent|call center"),
+    ("Social media", r"social media|community manager|instagram|tiktok|content creator|influencer"),
+    ("Video editing", r"video|editor|youtube|motion"),
+    ("Design", r"designer|graphic|canva|illustrat|ui/ux|ux|creative"),
+    ("Bookkeeping", r"bookkeep|accounting|accounts payable|accounts receivable|payroll|quickbooks|xero"),
+    ("Data entry", r"data entry|transcri|research assistant|data annotat"),
+    ("Virtual assistant", r"virtual assistant|\bva\b|assistant"),
+    ("Writing & marketing", r"writer|copywrit|content|seo|marketing|email market"),
+]
+# Roles this board is not for (engineering, senior leadership).
+SKIP = re.compile(
+    r"engineer|developer|devops|sre\b|architect|programmer|software|data scientist|machine learning|"
+    r"\bml\b|security analyst|director|vice president|\bvp\b|head of|chief|principal|staff ",
+    re.I,
+)
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read()
+
+
+def clean(text, limit=300):
+    text = html.unescape(re.sub(r"<[^>]+>", " ", text or ""))
+    text = re.sub(r"\s+", " ", text).strip()
+    return text[:limit]
+
+
+def category(title):
+    for name, pattern in CATEGORIES:
+        if re.search(pattern, title, re.I):
+            return name
+    return None
+
+
+def iso(dt):
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def money(lo, hi, cur="USD", per=""):
+    try:
+        lo, hi = int(float(lo or 0)), int(float(hi or 0))
+    except (TypeError, ValueError):
+        return ""
+    if not lo and not hi:
+        return ""
+    sym = "$" if cur in ("USD", "", None) else cur + " "
+    rng = f"{sym}{lo:,}" if lo == hi or not hi else (f"{sym}{lo:,}-{hi:,}" if lo else f"up to {sym}{hi:,}")
+    return rng + (f"/{per}" if per else "")
+
+
+def from_wwr():
+    jobs = []
+    for feed in WWR_FEEDS:
+        try:
+            root = ET.fromstring(get(feed))
+        except Exception as e:  # keep going if one feed fails
+            print("WWR feed failed:", feed, e, file=sys.stderr)
+            continue
+        for item in root.iter("item"):
+            raw = (item.findtext("title") or "").strip()
+            company, _, title = raw.partition(": ")
+            if not title:
+                company, title = "", raw
+            link = (item.findtext("link") or "").strip()
+            when = item.findtext("pubDate") or ""
+            try:
+                posted = datetime.strptime(when[:25], "%a, %d %b %Y %H:%M:%S").replace(tzinfo=timezone.utc)
+            except ValueError:
+                posted = datetime.now(timezone.utc)
+            region = (item.findtext("region") or "").strip()
+            jobs.append({
+                "id": "wwr-" + link.rstrip("/").rsplit("/", 1)[-1][:80],
+                "t": title, "c": company or "Not named", "p": "",
+                "s": "We Work Remotely", "u": link, "posted": iso(posted),
+                "where": region or "Remote", "d": clean(item.findtext("description")),
+            })
+    return jobs
+
+
+def from_remoteok():
+    jobs = []
+    try:
+        data = json.loads(get(REMOTEOK_URL))
+    except Exception as e:
+        print("Remote OK failed:", e, file=sys.stderr)
+        return jobs
+    for j in data[1:] if isinstance(data, list) else []:
+        if not isinstance(j, dict) or not j.get("position"):
+            continue
+        try:
+            posted = datetime.fromtimestamp(int(j.get("epoch")), timezone.utc)
+        except (TypeError, ValueError):
+            posted = datetime.now(timezone.utc)
+        jobs.append({
+            "id": f"rok-{j.get('id')}",
+            "t": j.get("position", ""), "c": j.get("company") or "Not named",
+            "p": money(j.get("salary_min"), j.get("salary_max"), "USD", "year"),
+            "s": "Remote OK", "u": j.get("url") or f"https://remoteok.com/remote-jobs/{j.get('slug', '')}",
+            "posted": iso(posted), "where": j.get("location") or "Remote",
+            "d": clean(j.get("description")),
+        })
+    return jobs
+
+
+def from_jobicy():
+    jobs = []
+    try:
+        data = json.loads(get(JOBICY_URL))
+    except Exception as e:
+        print("Jobicy failed:", e, file=sys.stderr)
+        return jobs
+    for j in data.get("jobs", []):
+        try:
+            posted = datetime.fromisoformat(str(j.get("pubDate")).replace("Z", "+00:00"))
+            if posted.tzinfo is None:
+                posted = posted.replace(tzinfo=timezone.utc)
+        except ValueError:
+            posted = datetime.now(timezone.utc)
+        jobs.append({
+            "id": f"jobicy-{j.get('id')}",
+            "t": j.get("jobTitle", ""), "c": j.get("companyName") or "Not named",
+            "p": money(j.get("salaryMin"), j.get("salaryMax"), j.get("salaryCurrency") or "USD",
+                       (j.get("salaryPeriod") or "").replace("ly", "") if j.get("salaryPeriod") else ""),
+            "s": "Jobicy", "u": j.get("url", ""), "posted": iso(posted),
+            "where": j.get("jobGeo") or "Remote", "d": clean(j.get("jobExcerpt")),
+        })
+    return jobs
+
+
+def main():
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=MAX_AGE_DAYS)
+    try:
+        with open(OUT, encoding="utf-8") as f:
+            old = {j["id"]: j for j in json.load(f).get("jobs", [])}
+    except (OSError, ValueError):
+        old = {}
+
+    fresh = from_wwr() + from_remoteok() + from_jobicy()
+    jobs, seen = {}, set()
+    for j in fresh:
+        title = j["t"].strip()
+        if not title or not j["u"].startswith("https://") or SKIP.search(title):
+            continue
+        cat = category(title)
+        if not cat:
+            continue
+        key = (title.lower(), j["c"].lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        j["cat"] = cat
+        j["found"] = old.get(j["id"], {}).get("found") or iso(now)
+        jobs[j["id"]] = j
+
+    # keep older jobs that dropped out of the feeds but are still under 14 days old
+    for jid, j in old.items():
+        if jid not in jobs and j.get("posted", "") >= iso(cutoff):
+            jobs[jid] = j
+
+    out = sorted((j for j in jobs.values() if j.get("posted", "") >= iso(cutoff)),
+                 key=lambda j: j.get("posted", ""), reverse=True)
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump({"updated": iso(now), "count": len(out), "jobs": out}, f, ensure_ascii=False, indent=0)
+    print(f"Wrote {len(out)} jobs ({len(fresh)} read from the feeds)")
+    if not fresh and not old:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
