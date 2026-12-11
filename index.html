@@ -4,281 +4,484 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VA Job Board</title>
-<meta name="claude:search" content="A free job board for virtual assistants and remote workers, opening with a list of new remote job posts updated every hour from public job feeds. Pick a VA role, add your skills, hours and remote setup, then open ready-made searches on over thirty job sites and VA companies. Paste any job post to build a ready-to-use AI prompt for a fit and scam check, tailored resume, cover letter, pitch, application answers or interview prep.">
+<meta name="description" content="Free job board for Filipino virtual assistants and remote workers. New remote jobs every hour, only roles open to the Philippines or anywhere, plus job site searches and an AI application helper.">
+<meta property="og:title" content="VA Job Board: remote jobs you can get from the Philippines">
+<meta property="og:description" content="New remote VA, admin, support, social media and creative jobs every hour. Free, no sign-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@800&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E3B36'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23FFC93C'/%3E%3C/svg%3E">
 <style>
-/* VOICE work tool, plain and quick
-   IDEA a hiring board wall: every job site is a pinned ticket you tear off
-   PICTURE the live wall of site tickets, each rebuilt as you type your role
-   COLOUR white ground, black ink, vermilion #ff4a1c for the one action; night #120d0b
-   TYPE Sofia Sans Condensed 800 + Instrument Sans
-   LAYOUT profile column left, ticket wall right; phone: title, wall, profile, tools */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f4efec);--mute:light-dark(#5d5d5d,#b3aaa5);--line:light-dark(#e3e3e3,#33281f);--card:light-dark(#f6f6f4,#1c1511);--acc:#ff4a1c;--accInk:light-dark(#c4300c,#ff7a55)}
+/* Evergreen night shift: deep green fields, white working surface, flag-sun yellow for the one thing that matters.
+   Signature: the live time-zone strip, Manila against client cities. Type: Familjen Grotesk + Figtree. */
+:root{
+  color-scheme:light dark;
+  --green:#0E3B36;--green2:#155049;--mint:light-dark(#E4F1EC,#17302C);--sun:#FFC93C;
+  --bg:light-dark(#FFFFFF,#0D1614);--panel:light-dark(#F5F8F6,#132320);--ink:light-dark(#15201E,#ECF3F0);
+  --mute:light-dark(#5A6B67,#9FB3AD);--line:light-dark(#DDE6E2,#263B37);--link:light-dark(#0E6B5E,#7FD6C4);
+  --r:14px;--shadow:0 1px 2px rgb(14 59 54 / .06),0 8px 24px -12px rgb(14 59 54 / .18);
+}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
-.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Familjen Grotesk",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:var(--link)}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--mute)}
+.btn.sun{background:var(--sun);border-color:var(--sun);color:#1D1A0F}
+.btn.sun:hover{filter:brightness(.96)}
+.btn.dark{background:var(--green);border-color:var(--green);color:#fff}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+
+<!-- Header -->
 <style>
-.feed{background:var(--card);border-bottom:1px solid var(--line)}
-.fhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px}
-.fhead h1{font-size:clamp(34px,5vw,52px)}
-.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute);white-space:nowrap}
-.live i{width:10px;height:10px;border-radius:50%;background:var(--acc);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.3}}
-.fbar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
-.fbar input{flex:1 1 220px;width:auto}
-.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
-.job a.t{font-weight:600;font-size:17px;color:var(--ink);text-decoration:none}
-.job a.t:hover{color:var(--accInk);text-decoration:underline}
-.meta{font-size:14px;color:var(--mute)}
-.pay{font-weight:600;white-space:nowrap;text-align:right}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-right:6px}
-.new{background:var(--acc);color:#fff;border-color:var(--acc)}
-.jact{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
-.empty{padding:24px 0;color:var(--mute)}
-@media(max-width:600px){.job{grid-template-columns:minmax(0,1fr)}.pay{text-align:left}}
+.top{position:sticky;top:0;z-index:20;background:var(--green);color:#fff}
+.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 19px/1 "Familjen Grotesk",sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.brand i{width:22px;height:22px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 4px rgb(255 201 60 / .18)}
+.nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nav a{color:#D6E7E1;text-decoration:none;font-weight:500;font-size:15px;padding:10px 12px;border-radius:999px;white-space:nowrap}
+.nav a:hover{color:#fff;background:rgb(255 255 255 / .08)}
+.nav a.saved b{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:10px;background:var(--sun);color:#1D1A0F;font-size:12px;text-align:center}
+@media(max-width:720px){.nav a:not(.keep){display:none}}
 </style>
-<section class="band feed"><div class="wrap">
-  <div class="fhead">
-    <h1>New jobs for virtual assistants</h1>
-    <span class="live"><i></i><span id="upd">Updated every hour</span></span>
-  </div>
-  <p class="lede" style="margin:8px 0 0">Fresh remote VA, admin, support, social media and creative jobs from We Work Remotely, Remote OK and Jobicy, checked every hour.</p>
-  <div class="fbar">
-    <input id="fq" type="search" placeholder="Search jobs, e.g. real estate, $8/hour, Canva" aria-label="Search jobs">
-  </div>
-  <div class="chips" id="fcat" aria-label="Job categories"></div>
-  <ul class="list" id="jobs"><li class="empty">Loading the latest jobs…</li></ul>
-  <button class="sm" id="more" type="button" hidden style="margin-top:12px">Show more jobs</button>
-  <p class="note">Jobs come from the public feeds of <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> and <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>, and each links to its original post there. Always check the employer yourself, and never pay to apply.</p>
-</div></section>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><i aria-hidden="true"></i>VA Job Board</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#jobs" class="keep">Jobs</a>
+    <a href="#more">More job sites</a>
+    <a href="#apply">Apply with AI</a>
+    <a href="#safe">Stay safe</a>
+    <a href="#jobs" class="saved keep" id="navSaved">Saved<b id="savedCount">0</b></a>
+  </nav>
+</div></header>
+
+<!-- Hero -->
 <style>
-.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
-.top .h2b{font-size:clamp(30px,4vw,40px)}
-.lede{color:var(--mute);margin:8px 0 20px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
-input,select,textarea{width:100%;font:16px/1.4 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
-textarea{min-height:110px;resize:vertical}
-input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.note{font-size:13px;color:var(--mute);margin:10px 0 0}
-.wallhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}
-.wallhead h2{font-size:32px}
-.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
-.tix{display:flex;flex-direction:column;gap:2px;min-height:84px;padding:12px 14px;border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:6px;text-decoration:none;color:var(--ink);background:var(--bg);transition:transform .15s}
-.tix:hover{transform:translateY(-2px);border-left-color:var(--acc)}
-.tix b{font-size:17px}
-.tix span{font-size:13px;color:var(--mute)}
-.tix.any{border-left-color:var(--acc);background:var(--card)}
-.grp{font-weight:600;font-size:14px;color:var(--mute);margin:18px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{font:600 13px/1 "Instrument Sans",system-ui,sans-serif;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-@media(max-width:760px){.top{grid-template-columns:minmax(0,1fr)}.wallbox{order:-1}}
+.hero{background:var(--green);color:#fff;padding:clamp(36px,6vw,72px) 0 clamp(36px,5vw,64px);overflow:hidden}
+.hero h1{font-size:clamp(38px,6vw,68px);font-weight:700;max-width:13ch}
+.hero p.lead{color:#C9DED7;font-size:clamp(17px,1.6vw,19px);max-width:52ch;margin:18px 0 26px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 30px;padding:0;list-style:none;color:#C9DED7;font-size:15px}
+.facts b{display:block;color:#fff;font:700 28px/1.1 "Familjen Grotesk",sans-serif}
+.hcta{display:flex;flex-wrap:wrap;gap:10px}
+.hcta .btn:not(.sun){background:transparent;color:#fff;border-color:rgb(255 255 255 / .3)}
+/* time strip: the signature */
+.clock{background:var(--green2);border:1px solid rgb(255 255 255 / .1);border-radius:20px;padding:22px 22px 14px}
+.clock h2{font-size:15px;font-weight:600;color:#C9DED7;letter-spacing:0;font-family:Figtree,sans-serif}
+.mnl{display:flex;align-items:baseline;gap:12px;margin:6px 0 16px}
+.mnl b{font:700 clamp(44px,6vw,64px)/1 "Familjen Grotesk",sans-serif;letter-spacing:-.03em;color:var(--sun);font-variant-numeric:tabular-nums}
+.mnl span{color:#C9DED7}
+.cities{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.cities li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid rgb(255 255 255 / .1);font-size:15px}
+.cities .t{font-variant-numeric:tabular-nums;font-weight:600}
+.cities .s{font-size:13px;color:#9DBDB4;min-width:8.5em;text-align:right}
+.cities .s.on{color:var(--sun)}
+.cities .s.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sun);margin-right:6px;vertical-align:1px}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band"><div class="wrap top">
-  <div>
-    <h2 class="h2b">Search every job site</h2>
-    <p class="lede">Made for virtual assistants and remote workers. Tell it the job you want once, search every job site and VA company in one click, then let Claude check posts and write your application.</p>
-    <form class="panel" id="prof" autocomplete="on">
-      <label for="role">Job you want</label>
-      <input id="role" placeholder="e.g. executive assistant" value="virtual assistant">
-      <div class="chips" id="chips" aria-label="Virtual assistant roles"></div>
-      <div class="row2">
-        <div><label for="loc">Location</label><input id="loc" placeholder="City or country" value="Philippines"></div>
-        <div><label for="mode">Work type</label><select id="mode"><option value="remote">Remote</option><option value="onsite">Onsite</option><option value="any">Either</option></select></div>
-      </div>
-      <label for="skills">Skills and tools</label>
-      <input id="skills" placeholder="e.g. Google Workspace, Canva, Asana, email and calendar management">
-      <div class="row2">
-        <div><label for="hours">Hours you can work</label><input id="hours" placeholder="e.g. 9 PM-5 AM PHT, US hours"></div>
-        <div><label for="setup">Remote setup</label><input id="setup" placeholder="e.g. 100 Mbps fiber, backup data, laptop"></div>
-      </div>
-      <label for="cv">Your resume or experience</label>
-      <textarea id="cv" placeholder="Paste your resume, or write your jobs, education and achievements. Only real facts: Claude uses exactly what you give it."></textarea>
-      <p class="note">Saved in this browser only. Sent to Claude only when you press a button below.</p>
-    </form>
+<section class="hero">
+  <div class="wrap hgrid">
+    <div>
+      <h1>Remote jobs you can actually get from the Philippines.</h1>
+      <p class="lead">New virtual assistant, admin, support, social media and creative jobs every hour. Only roles open to the Philippines or anywhere in the world, so no more US-only surprises.</p>
+      <ul class="facts">
+        <li><b id="fCount">–</b>open jobs right now</li>
+        <li><b id="fNew">–</b>added in the last 24 hours</li>
+        <li><b id="fUpd">–</b>last checked</li>
+      </ul>
+      <div class="hcta"><a class="btn sun" href="#jobs">Browse jobs</a><a class="btn" href="#apply">Write my application</a></div>
+    </div>
+    <div class="clock" aria-live="off">
+      <h2>Your time vs your clients' time</h2>
+      <div class="mnl"><b id="mnlTime">--:--</b><span id="mnlDay">Manila</span></div>
+      <ul class="cities" id="cities"></ul>
+    </div>
   </div>
-  <div class="wallbox">
-    <div class="wallhead"><h2 id="wt">Search 24 job sites</h2><span class="note" id="wsub"></span></div>
-    <div id="wall"></div>
+</section>
+
+<!-- Jobs -->
+<style>
+.jobs{padding:clamp(32px,5vw,64px) 0}
+.jhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.jhead h2{font-size:clamp(28px,3.4vw,40px)}
+.board{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start}
+.side{position:sticky;top:84px;display:grid;gap:22px}
+.side h3{font:600 14px/1.2 Figtree,sans-serif;color:var(--mute);margin-bottom:8px;letter-spacing:0}
+.flist{display:grid;gap:2px}
+.fopt{display:flex;justify-content:space-between;gap:8px;width:100%;padding:9px 12px;border:0;border-radius:10px;background:none;text-align:left;cursor:pointer;font-size:15px;color:var(--ink)}
+.fopt:hover{background:var(--panel)}
+.fopt[aria-pressed=true]{background:var(--mint);font-weight:600}
+.fopt span{color:var(--mute);font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.search{flex:1 1 260px;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:0 16px;background:var(--bg)}
+.search input{border:0;outline:0;background:none;width:100%;min-height:46px;font-size:16px}
+.search:focus-within{border-color:var(--link)}
+select.sort{min-height:46px;border:1px solid var(--line);border-radius:999px;padding:0 14px;background:var(--bg);font-size:15px}
+.count{font-size:14px;color:var(--mute);margin:0 0 10px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.job{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);cursor:pointer;text-align:left;width:100%}
+.job:hover{border-color:var(--link);box-shadow:var(--shadow)}
+.logo{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:700 18px/1 "Familjen Grotesk",sans-serif;color:#fff}
+.job h3{font-size:17px;font-weight:600;letter-spacing:-.01em;font-family:Figtree,sans-serif;line-height:1.3}
+.job .co{font-size:14px;color:var(--mute);margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12.5px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.tag.new{background:var(--sun);color:#1D1A0F;font-weight:600}
+.right{text-align:right;display:grid;gap:4px;justify-items:end}
+.pay{font-weight:600;font-size:15px;white-space:nowrap}
+.ago{font-size:13px;color:var(--mute);white-space:nowrap}
+.star{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:grid;place-items:center;color:var(--mute)}
+.star[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#1D1A0F}
+.empty{padding:40px 20px;text-align:center;border:1px dashed var(--line);border-radius:var(--r);color:var(--mute)}
+.more{margin-top:14px}
+.credit{font-size:13.5px;color:var(--mute);margin-top:18px}
+.ftoggle{display:none}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.side{position:static;display:none;padding:16px;border:1px solid var(--line);border-radius:var(--r)}.side.open{display:grid}.ftoggle{display:inline-flex}}
+@media(max-width:560px){.job{grid-template-columns:40px minmax(0,1fr)}.logo{width:40px;height:40px;font-size:16px}.right{grid-column:2;justify-items:start;text-align:left;grid-auto-flow:column;justify-content:start;gap:12px;align-items:center}}
+</style>
+<section class="jobs" id="jobs"><div class="wrap">
+  <div class="jhead">
+    <h2 id="jTitle">Latest remote jobs</h2>
+    <button class="btn ftoggle" id="ftoggle" type="button" aria-expanded="false" aria-controls="side">Filters</button>
+  </div>
+  <div class="board">
+    <aside class="side" id="side" aria-label="Filters">
+      <div><h3>Show</h3><div class="flist" id="fShow"></div></div>
+      <div><h3>Job type</h3><div class="flist" id="fCat"></div></div>
+      <div><h3>Posted</h3><div class="flist" id="fAge"></div></div>
+      <div><h3>Source</h3><div class="flist" id="fSrc"></div></div>
+    </aside>
+    <div>
+      <div class="bar">
+        <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search title, company or skill" aria-label="Search jobs"></label>
+        <select class="sort" id="sort" aria-label="Sort jobs"><option value="new">Newest first</option><option value="pay">Pay posted first</option><option value="az">Company A–Z</option></select>
+      </div>
+      <p class="count" id="count"></p>
+      <ul class="list" id="list"><li class="empty">Loading the latest jobs…</li></ul>
+      <button class="btn more" id="more" type="button" hidden>Show more jobs</button>
+      <p class="credit">Jobs come from the public feeds of <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> and <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>. Every job links to its original post there.</p>
+    </div>
   </div>
 </div></section>
 
+<!-- Job drawer -->
 <style>
-.tools{border-top:1px solid var(--line)}
-.tools h2{font-size:32px;margin-bottom:6px}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.tab{font:600 15px/1 "Instrument Sans",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
-.go{margin-top:12px;min-height:48px;padding:0 22px;border:0;border-radius:6px;background:var(--acc);color:#fff;font:600 16px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
-.go:disabled{opacity:.55;cursor:wait}
-.out{white-space:pre-wrap;min-height:260px;font-size:15px}
-.out:empty::before{content:attr(data-empty);color:var(--mute)}
-.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.sm{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:600 14px/1 "Instrument Sans",system-ui,sans-serif;cursor:pointer}
-.ai{display:inline-flex;align-items:center;text-decoration:none}
-@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}}
+.scrim{position:fixed;inset:0;background:rgb(8 20 18 / .45);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--bg);z-index:41;transform:translateX(100%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;display:flex;flex-direction:column;box-shadow:-20px 0 60px -30px rgb(0 0 0 / .4)}
+.open-d .scrim{opacity:1;pointer-events:auto}.open-d .drawer{transform:none;visibility:visible;transition:transform .25s ease}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.dbody{padding:24px 24px 32px;overflow-y:auto}
+.dbody h2{font-size:28px;margin:16px 0 6px}
+.dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 18px;margin:20px 0;padding:16px;border-radius:var(--r);background:var(--panel);font-size:15px}
+.dl dt{color:var(--mute)}.dl dd{margin:0;font-weight:500}
+.dacts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.desc{color:var(--ink);font-size:15.5px}
+.warn{font-size:14px;color:var(--mute);border-left:3px solid var(--sun);padding-left:12px;margin-top:22px}
 </style>
-<section class="band tools"><div class="wrap">
-  <h2>Found a job? Get your application written by AI</h2>
-  <p class="lede" style="margin:0">Paste the job post and pick a tool. The site builds a ready-made prompt from your profile; copy it into the free AI you use.</p>
-    <div id="on">
-    <div class="tabs" role="tablist" id="tabs"></div>
-    <div class="work">
-      <div class="panel">
-        <label for="post">Job post</label>
-        <textarea id="post" style="min-height:220px" placeholder="Paste the full job description here, including pay and how to apply."></textarea>
-        <button class="go" id="go" type="button">Check this job</button>
-        <p class="note" id="stat"></p>
-      </div>
-      <div class="panel">
-        <div class="out" id="out" data-empty="Your ready-made prompt appears here."></div>
-        <div class="acts"><button class="sm" id="copy" type="button">Copy prompt</button><a class="sm ai" href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT</a><a class="sm ai" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a><a class="sm ai" href="https://gemini.google.com/app" target="_blank" rel="noopener">Open Gemini</a></div>
-        <p class="note">Copy the prompt, open any AI, paste it in and send. Free accounts work.</p>
-      </div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+  <div class="dhead"><span class="muted" id="dSrc"></span><button class="star" id="dClose" type="button" aria-label="Close">✕</button></div>
+  <div class="dbody" id="dBody"></div>
+</aside>
+
+<!-- More job sites -->
+<style>
+.sec{padding:clamp(40px,6vw,80px) 0;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(28px,3.4vw,40px)}
+.sec .lead2{color:var(--mute);max-width:60ch;margin:10px 0 24px}
+.panel{background:var(--panel);border-radius:20px;padding:clamp(18px,3vw,28px)}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr);gap:12px}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.inp{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg);font-size:16px}
+textarea.inp{min-height:120px;resize:vertical;line-height:1.5}
+.inp:focus{border-color:var(--link);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--link) 20%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.groups{columns:3 240px;column-gap:28px;margin-top:28px}
+.groups>div{break-inside:avoid;margin-bottom:26px}
+.groups h3{font:600 15px/1.2 Figtree,sans-serif;letter-spacing:0;margin-bottom:10px}
+.groups ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.groups a{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+.groups a:hover{background:var(--panel)}
+.groups a span{color:var(--mute);font-size:13px}
+@media(max-width:860px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="more"><div class="wrap">
+  <h2>Search 35 more job sites in one click</h2>
+  <p class="lead2">OnlineJobs.ph, JobStreet, Indeed, LinkedIn and VA agencies don't share their listings, so search them directly. Pick a role and every link below updates.</p>
+  <div class="panel">
+    <div class="row">
+      <div><label class="f" for="role">Job you want</label><input class="inp" id="role" value="virtual assistant"></div>
+      <div><label class="f" for="loc">Location</label><input class="inp" id="loc" value="Philippines"></div>
+      <div><label class="f" for="mode">Work type</label><select class="inp" id="mode"><option value="remote">Remote</option><option value="onsite">Onsite</option><option value="any">Either</option></select></div>
+    </div>
+    <div class="chips" id="roles" aria-label="Popular roles"></div>
+  </div>
+  <div class="groups" id="sites"></div>
+</div></section>
+
+<!-- Apply with AI -->
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.steps{display:grid;gap:14px}
+.out{white-space:pre-wrap;min-height:300px;max-height:520px;overflow:auto;font-size:14.5px;line-height:1.55;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px}
+.out:empty::before{content:"Your ready-made prompt appears here. Copy it into ChatGPT, Claude or Gemini.";color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:13.5px;color:var(--mute);margin:8px 0 0}
+details.prof summary{cursor:pointer;font-weight:600;padding:4px 0}
+details.prof[open] summary{margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:860px){.studio{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec" id="apply"><div class="wrap">
+  <h2>Apply with AI, for free</h2>
+  <p class="lead2">Add your details once, paste a job post and pick what you need. The site writes the prompt; you paste it into any free AI and get a tailored application in seconds.</p>
+  <div class="studio">
+    <div class="panel steps">
+      <details class="prof" id="prof" open>
+        <summary>Your details (saved on this device only)</summary>
+        <div class="steps">
+          <div><label class="f" for="skills">Skills and tools</label><input class="inp" id="skills" placeholder="Google Workspace, Canva, Asana, email and calendar management"></div>
+          <div class="two">
+            <div><label class="f" for="hours">Hours you can work</label><input class="inp" id="hours" placeholder="9 PM–5 AM PHT (US hours)"></div>
+            <div><label class="f" for="setup">Remote setup</label><input class="inp" id="setup" placeholder="100 Mbps fiber, backup data, laptop"></div>
+          </div>
+          <div><label class="f" for="cv">Resume or experience</label><textarea class="inp" id="cv" placeholder="Paste your resume, or list your jobs, education and results. Only real facts: the AI uses exactly what you give it."></textarea></div>
+        </div>
+      </details>
+      <div><label class="f" for="post">Job post</label><textarea class="inp" id="post" style="min-height:180px" placeholder="Paste the full job description, including pay and how to apply."></textarea></div>
+    </div>
+    <div class="panel">
+      <div class="tabs" id="tabs" role="tablist" aria-label="What do you need?"></div>
+      <button class="btn dark" id="go" type="button" style="width:100%">Build my prompt</button>
+      <p class="note" id="stat" aria-live="polite"></p>
+      <div class="out" id="out" style="margin-top:12px"></div>
+      <div class="acts"><button class="btn sun" id="copy" type="button">Copy prompt</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a><a class="btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini</a></div>
+      <p class="note">AI can make mistakes. Read everything before you send it.</p>
     </div>
   </div>
-  <p class="note">AI can make mistakes. Read everything before you send it, and never pay a fee to apply for a job.</p>
 </div></section>
+
+<!-- Stay safe -->
+<style>
+.safe{background:var(--mint)}
+.flags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px;list-style:none;padding:0}
+.flags li{background:var(--bg);border-radius:var(--r);padding:18px}
+.flags b{display:block;font:600 17px/1.3 "Familjen Grotesk",sans-serif;margin-bottom:6px}
+.flags p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:860px){.flags{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.flags{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="sec safe" id="safe"><div class="wrap">
+  <h2>Spot a job scam before it costs you</h2>
+  <p class="lead2">Real employers never charge you to work for them. Walk away when you see any of these.</p>
+  <ul class="flags">
+    <li><b>They ask you to pay</b><p>Training fees, "registration", a starter kit, or equipment you must buy from them.</p></li>
+    <li><b>Chat-only recruiters</b><p>Interviews only on Telegram or WhatsApp, from a stranger with no company website.</p></li>
+    <li><b>Task and crypto jobs</b><p>Paid to like posts, rate products or "boost orders", often with a deposit to unlock earnings.</p></li>
+    <li><b>Your ID or bank login, too early</b><p>Requests for IDs, bank or e-wallet logins, or one-time codes before a real interview.</p></li>
+    <li><b>Pay too good to be true</b><p>Very high pay for simple, vague work, with pressure to start today.</p></li>
+    <li><b>Huge unpaid tests</b><p>A "test" that is really finished client work, like a week of posts or a full video.</p></li>
+  </ul>
+</div></section>
+
+<!-- Footer -->
+<style>
+.foot{background:var(--green);color:#C9DED7;padding:40px 0;font-size:14.5px}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
+.foot a{color:#fff}
+.foot .brand{margin-bottom:10px}
+</style>
+<footer class="foot"><div class="wrap">
+  <div><a class="brand" href="#"><i aria-hidden="true"></i>VA Job Board</a><p style="margin:0;max-width:46ch">A free job board for Filipino virtual assistants and remote workers. Updated every hour.</p></div>
+  <div><p style="margin:0">Jobs from <a href="https://weworkremotely.com" target="_blank" rel="noopener">We Work Remotely</a>, <a href="https://remoteok.com" target="_blank" rel="noopener">Remote OK</a> and <a href="https://jobicy.com" target="_blank" rel="noopener">Jobicy</a>.<br>Never pay to apply for a job.</p></div>
+</div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const enc=encodeURIComponent;
-const dash=s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const g=(site,q)=>'https://www.google.com/search?q='+enc('site:'+site+' '+q);
-const SITES=[
- {grp:'Search everywhere',any:1,n:'Whole web, past week',d:'Google, all sites',u:(r,l,m)=>'https://www.google.com/search?tbs=qdr:w&q='+enc('hiring '+r+(m==='remote'?' remote':'')+' '+l)},
- {grp:'Search everywhere',any:1,n:'Google Jobs',d:'Jobs from many boards',u:(r,l,m)=>'https://www.google.com/search?ibp=htl;jobs&q='+enc(r+' jobs '+(m==='remote'?'remote ':'')+l)},
- {grp:'Big job boards',n:'LinkedIn Jobs',d:'linkedin.com',u:(r,l,m)=>'https://www.linkedin.com/jobs/search/?keywords='+enc(r)+'&location='+enc(l)+(m==='remote'?'&f_WT=2':'')},
- {grp:'Big job boards',n:'Indeed',d:'indeed.com',u:(r,l,m)=>'https://www.indeed.com/jobs?q='+enc(r)+'&l='+enc(m==='remote'?'Remote':l)},
- {grp:'Big job boards',n:'Glassdoor',d:'glassdoor.com',u:(r,l)=>'https://www.glassdoor.com/Job/jobs.htm?sc.keyword='+enc(r)},
- {grp:'Big job boards',n:'ZipRecruiter',d:'ziprecruiter.com',u:(r,l,m)=>'https://www.ziprecruiter.com/jobs-search?search='+enc(r)+'&location='+enc(m==='remote'?'Remote':l)},
- {grp:'Big job boards',n:'Monster',d:'via Google',u:r=>g('monster.com',r)},
- {grp:'Remote work',n:'We Work Remotely',d:'weworkremotely.com',u:r=>'https://weworkremotely.com/remote-jobs/search?term='+enc(r)},
- {grp:'Remote work',n:'Remote OK',d:'remoteok.com',u:r=>'https://remoteok.com/remote-'+dash(r)+'-jobs'},
- {grp:'Remote work',n:'Remotive',d:'via Google',u:r=>g('remotive.com',r)},
- {grp:'Remote work',n:'Himalayas',d:'via Google',u:r=>g('himalayas.app/jobs',r)},
- {grp:'Remote work',n:'Working Nomads',d:'via Google',u:r=>g('workingnomads.com',r)},
- {grp:'Remote work',n:'Hiring Cafe',d:'hiring.cafe',u:()=>'https://hiring.cafe/'},
- {grp:'Freelance',n:'Upwork',d:'upwork.com',u:r=>'https://www.upwork.com/nx/search/jobs/?q='+enc(r)},
- {grp:'Freelance',n:'Freelancer',d:'via Google',u:r=>g('freelancer.com/projects',r)},
- {grp:'Freelance',n:'Wellfound',d:'startups, via Google',u:r=>g('wellfound.com',r)},
- {grp:'Freelance',n:'Behance Jobs',d:'creative, via Google',u:r=>g('behance.net/joblist',r)},
- {grp:'Freelance',n:'Dribbble Jobs',d:'design, via Google',u:r=>g('dribbble.com/jobs',r)},
- {grp:'Philippines',n:'OnlineJobs.ph',d:'onlinejobs.ph',u:r=>'https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword='+enc(r)},
- {grp:'Philippines',n:'JobStreet',d:'ph.jobstreet.com',u:(r,l,m)=>'https://ph.jobstreet.com/'+dash(r)+'-jobs'+(m==='remote'?'':'/in-'+dash(l))},
- {grp:'Philippines',n:'Indeed PH',d:'ph.indeed.com',u:(r,l,m)=>'https://ph.indeed.com/jobs?q='+enc(r)+'&l='+enc(m==='remote'?'Remote':l)},
- {grp:'Philippines',n:'Kalibrr',d:'via Google',u:r=>g('kalibrr.com',r)},
- {grp:'Philippines',n:'Bossjob',d:'via Google',u:r=>g('bossjob.ph',r)},
- {grp:'Philippines',n:'VirtualStaff.ph',d:'via Google',u:r=>g('virtualstaff.ph',r)},
- {grp:'Remote work',n:'FlexJobs',d:'via Google',u:r=>g('flexjobs.com',r)},
- {grp:'Remote work',n:'Remote.co',d:'via Google',u:r=>g('remote.co',r)},
- {grp:'Remote work',n:'Hubstaff Talent',d:'via Google',u:r=>g('talent.hubstaff.com',r)},
- {grp:'VA companies that hire',n:'BELAY',d:'US VA company',u:r=>g('belaysolutions.com',r+' careers')},
- {grp:'VA companies that hire',n:'Boldly',d:'premium remote assistants',u:r=>g('boldly.com',r+' careers')},
- {grp:'VA companies that hire',n:'Time Etc',d:'VA company',u:r=>g('timeetc.com',r+' careers')},
- {grp:'VA companies that hire',n:'Wing Assistant',d:'hires in PH',u:r=>g('wingassistant.com',r+' careers')},
- {grp:'VA companies that hire',n:'MyOutDesk',d:'real estate and healthcare VAs',u:r=>g('myoutdesk.com',r+' careers')},
- {grp:'VA companies that hire',n:'Cyberbacker',d:'VA company',u:r=>g('cyberbacker.com',r+' careers')},
- {grp:'VA companies that hire',n:'Somewhere',d:'remote staffing',u:r=>g('somewhere.com',r)},
- {grp:'VA companies that hire',n:'Any VA agency',d:'Google, past month',u:r=>'https://www.google.com/search?tbs=qdr:m&q='+enc('virtual assistant agency hiring '+r)}
-];
-const ORDER=['Search everywhere','Philippines','VA companies that hire','Remote work','Freelance','Big job boards'];
-SITES.sort((a,b)=>ORDER.indexOf(a.grp)-ORDER.indexOf(b.grp));
-const ROLES=['virtual assistant','executive assistant','administrative assistant','customer support','social media assistant','appointment setter','real estate VA','e-commerce VA','medical VA','bookkeeping assistant','data entry','video editor','graphic designer'];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const F=['role','loc','mode','skills','hours','setup','cv','post'];
-const chips=()=>{const v=$('role').value.trim().toLowerCase();$('chips').innerHTML=ROLES.map(r=>'<button type="button" class="chip" data-r="'+esc(r)+'" aria-pressed="'+(r===v)+'">'+esc(r)+'</button>').join('')};
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('role').value=b.dataset.r;save();wall();chips()});
-try{const s=JSON.parse(localStorage.getItem('jobhelper')||'{}');F.forEach(k=>{if(s[k]!=null)$(k).value=s[k]})}catch(e){}
-const save=()=>{try{const o={};F.forEach(k=>o[k]=$(k).value);localStorage.setItem('jobhelper',JSON.stringify(o))}catch(e){}};
-function wall(){
- const r=$('role').value.trim()||'jobs',l=$('loc').value.trim(),m=$('mode').value;
- let html='',last='';
- SITES.forEach(s=>{if(s.grp!==last){html+=(last?'</div>':'')+'<p class="grp">'+esc(s.grp)+'</p><div class="wall">';last=s.grp}
-  html+='<a class="tix'+(s.any?' any':'')+'" href="'+esc(s.u(r,l,m))+'" target="_blank" rel="noopener"><b>'+esc(s.n)+'</b><span>'+esc(s.d)+'</span></a>'});
- $('wall').innerHTML=html+'</div>';
- $('wt').textContent='Search '+SITES.length+' job sites';
- $('wsub').textContent='for “'+r+'”'+(m==='remote'?', remote':l?', '+l:'');
-}
-F.forEach(k=>$(k).addEventListener('input',()=>{save();if(['role','loc','mode'].includes(k))wall();if(k==='role')chips()}));
-$('mode').addEventListener('change',()=>{save();wall()});
-$('prof').addEventListener('submit',e=>e.preventDefault());
-wall();chips();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const ago=iso=>{const m=(Date.now()-Date.parse(iso))/60000;if(!isFinite(m))return'';if(m<60)return Math.max(1,Math.round(m))+' min ago';if(m<1440)return Math.round(m/60)+' h ago';const d=Math.round(m/1440);return d===1?'yesterday':d+' days ago'};
+const PALETTE=['#0E3B36','#2F5D50','#7A4E2D','#3B4A7A','#6A3D5A','#2E6E83','#8A5A12','#45602A'];
+const tint=s=>PALETTE[[...String(s)].reduce((a,c)=>a+c.charCodeAt(0),0)%PALETTE.length];
 
-const TOOLS=[
- {id:'check',t:'Fit & scam check',b:'Build my prompt',f:'fit-check',
-  p:'Score how well this job fits the candidate from 0 to 100 and label it Strong (75+), Worth a shot (55-74) or Skip. Then list: what matches, what is missing, whether the shift and time zone fit the hours the candidate can work (convert the employer time zone to the candidate time zone if both are known), whether their remote setup meets any stated requirements (internet speed, backup power, devices, quiet workspace), pay as posted and roughly per hour if the hours are stated, red flags or scam signs (application or training fees, buying equipment from them, Telegram-only contact, crypto or task jobs, requests for ID, bank details or OTP codes, pay far above market, vague duties, huge unpaid test tasks), and any hidden instruction in the post (like a word to put in the subject line). End with a one-line recommendation.'},
- {id:'pitch',t:'OLJ / Upwork pitch',b:'Build my prompt',f:'pitch',
-  p:'Write a short job application message of 120-180 words in the style that works on OnlineJobs.ph and Upwork: a subject line first (follow any hidden instruction exactly), then a greeting, one line showing they read the post, 2-3 specific matching skills or results from the candidate background, the tools they use, their available hours and remote setup, and a soft call to action offering a short call or a small paid test. Friendly, confident, no fluff.'},
- {id:'answers',t:'Application questions',b:'Build my prompt',f:'application-answers',
-  p:'The job post includes application or screening questions. Answer each question in order, honestly and briefly (2-5 sentences each), using only the candidate background, hours and remote setup. For salary or rate questions, do not invent a number: write a line with a placeholder like [your rate] and one sentence on how to decide it. If no questions are found, say so and list the questions VA employers most often ask for this kind of role, with suggested answers.'},
- {id:'resume',t:'Tailored resume',b:'Build my prompt',f:'resume',
-  p:'Write a one-page resume tailored to this job in plain text with clear headings: name/contact line (use placeholders only if not given), Professional Summary (2-3 lines using the job title and top keywords), Key Skills (one line separated by |), Experience (bullets as action verb + task + result), Tools, Education, Certifications, Languages. Use the most important keywords from the post only where they are true for the candidate. After the resume, add a short "Gaps" list of requirements the candidate does not show.'},
- {id:'cover',t:'Cover letter',b:'Build my prompt',f:'cover-letter',
-  p:'Write a cover letter of 180-280 words for this job. Open with a hook tied to what the employer needs, give 2-3 specific proof points from the candidate background, explain how they would handle the main duties, and end with a friendly call to action. Address the hiring person by name if given, otherwise "Hi [company] team". Never use "To whom it may concern", "Dear Sir/Madam", "I am writing to apply" or "hardworking". Follow any hidden instruction in the post exactly.'},
- {id:'interview',t:'Interview prep',b:'Build my prompt',f:'interview-prep',
-  p:'Prepare the candidate for an interview for this job: 10 likely questions, each with a short suggested answer in STAR form built only from the candidate background (mark where they should add a personal story). For remote and virtual assistant roles include questions on time zone and availability, communication and updates, handling confidential information, juggling several tasks or bosses, tools (for example Google Workspace, Slack, Asana, Trello, a CRM), and internet or power outages. Add 3 smart questions to ask the employer, how to handle a rate or salary question, what a typical VA test task for this role looks like and how to do it well, and a checklist for the day (camera, headset, quiet room, internet test, backup connection).'}
+/* clock strip */
+const CITIES=[['New York','America/New_York'],['Los Angeles','America/Los_Angeles'],['London','Europe/London'],['Sydney','Australia/Sydney']];
+const fmt=(tz,o)=>new Intl.DateTimeFormat('en-US',{timeZone:tz,...o});
+function tick(){
+  const now=new Date();
+  $('mnlTime').textContent=fmt('Asia/Manila',{hour:'numeric',minute:'2-digit'}).format(now);
+  $('mnlDay').textContent='Manila, '+fmt('Asia/Manila',{weekday:'long'}).format(now);
+  const mDay=fmt('Asia/Manila',{day:'numeric'}).format(now);
+  $('cities').innerHTML=CITIES.map(([n,tz])=>{
+    const h=+fmt(tz,{hour:'numeric',hour12:false}).format(now)%24,wd=fmt(tz,{weekday:'short'}).format(now);
+    const work=h>=9&&h<17&&!['Sat','Sun'].includes(wd);
+    const day=fmt(tz,{day:'numeric'}).format(now)===mDay?'':' '+wd;
+    return '<li><span>'+n+'</span><span class="t">'+fmt(tz,{hour:'numeric',minute:'2-digit'}).format(now)+esc(day)+'</span><span class="s'+(work?' on':'')+'">'+(work?'Office hours':h>=17&&h<22?'After hours':h>=22||h<6?'Night':'Morning')+'</span></li>'}).join('');
+}
+tick();setInterval(tick,30000);
+
+/* jobs */
+let JOBS=[],saved=new Set(store.get('vjb-saved',[])),f={show:'all',cat:'All',age:'any',src:'All'},shown=30;
+const AGES=[['any','Any time',Infinity],['1','Last 24 hours',1],['3','Last 3 days',3],['7','Last 7 days',7]];
+const ageDays=j=>(Date.now()-Date.parse(j.posted||j.found))/864e5;
+function opts(el,list,key){$(el).innerHTML=list.map(([v,l,n])=>'<button type="button" class="fopt" data-k="'+key+'" data-v="'+esc(v)+'" aria-pressed="'+(f[key]===v)+'">'+esc(l)+(n!=null?'<span>'+n+'</span>':'')+'</button>').join('')}
+function filters(){
+  const cats={},srcs={};JOBS.forEach(j=>{cats[j.cat]=(cats[j.cat]||0)+1;srcs[j.s]=(srcs[j.s]||0)+1});
+  opts('fShow',[['all','All jobs',JOBS.length],['saved','Saved jobs',[...saved].filter(id=>JOBS.some(j=>j.id===id)).length],['pay','Pay posted',JOBS.filter(j=>j.p).length]],'show');
+  opts('fCat',[['All','All types',JOBS.length],...Object.keys(cats).sort().map(c=>[c,c,cats[c]])],'cat');
+  opts('fAge',AGES.map(([v,l,d])=>[v,l,JOBS.filter(j=>ageDays(j)<=d).length]),'age');
+  opts('fSrc',[['All','All sources',JOBS.length],...Object.keys(srcs).sort().map(s=>[s,s,srcs[s]])],'src');
+  $('savedCount').textContent=saved.size;
+}
+function visible(){
+  const q=$('q').value.trim().toLowerCase(),maxAge=AGES.find(a=>a[0]===f.age)[2];
+  let l=JOBS.filter(j=>(f.show!=='saved'||saved.has(j.id))&&(f.show!=='pay'||j.p)&&(f.cat==='All'||j.cat===f.cat)&&(f.src==='All'||j.s===f.src)&&ageDays(j)<=maxAge&&(!q||[j.t,j.c,j.cat,j.d,j.p].join(' ').toLowerCase().includes(q)));
+  const s=$('sort').value;
+  if(s==='pay')l.sort((a,b)=>(!!b.p)-(!!a.p)||(b.posted||'').localeCompare(a.posted||''));
+  else if(s==='az')l.sort((a,b)=>(a.c||'').localeCompare(b.c||''));
+  else l.sort((a,b)=>(b.posted||'').localeCompare(a.posted||''));
+  return l;
+}
+function render(){
+  const l=visible();
+  $('jTitle').textContent=f.show==='saved'?'Your saved jobs':f.cat!=='All'?f.cat+' jobs':'Latest remote jobs';
+  $('count').textContent=l.length+(l.length===1?' job':' jobs')+(JOBS.length&&l.length!==JOBS.length?' of '+JOBS.length:'');
+  if(!l.length){$('list').innerHTML='<li class="empty">'+(f.show==='saved'?'No saved jobs yet. Tap the star on any job to keep it here.':JOBS.length?'No jobs match these filters. Clear the search or pick "All types".':'No jobs yet. The next hourly check will add some.')+'</li>';$('more').hidden=true;return}
+  $('list').innerHTML=l.slice(0,shown).map(j=>{const isNew=ageDays(j)<1;
+    return '<li><div class="job" role="button" tabindex="0" data-id="'+esc(j.id)+'"><div class="logo" style="background:'+tint(j.c)+'" aria-hidden="true">'+esc((j.c||'?').trim().charAt(0).toUpperCase())+'</div>'
+    +'<div><h3>'+esc(j.t)+'</h3><div class="co">'+esc(j.c||'Company not named')+'</div><div class="tags">'+(isNew?'<span class="tag new">New</span>':'')+'<span class="tag">'+esc(j.cat)+'</span><span class="tag">'+esc(j.where||'Remote')+'</span></div></div>'
+    +'<div class="right"><span class="pay">'+esc(j.p||'Pay not posted')+'</span><span class="ago">'+esc(ago(j.posted||j.found))+'</span><button class="star" type="button" data-star="'+esc(j.id)+'" aria-pressed="'+saved.has(j.id)+'" aria-label="Save job">★</button></div></div></li>'}).join('');
+  $('more').hidden=l.length<=shown;
+}
+function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);store.set('vjb-saved',[...saved]);filters();render();if($('drawer').dataset.id===id)openJob(id)}
+$('side').addEventListener('click',e=>{const b=e.target.closest('.fopt');if(!b)return;f[b.dataset.k]=b.dataset.v;shown=30;filters();render()});
+$('navSaved').addEventListener('click',()=>{f.show='saved';filters();render()});
+$('q').addEventListener('input',()=>{shown=30;render()});
+$('sort').addEventListener('change',render);
+$('more').addEventListener('click',()=>{shown+=30;render()});
+$('ftoggle').addEventListener('click',()=>{const o=$('side').classList.toggle('open');$('ftoggle').setAttribute('aria-expanded',o)});
+$('list').addEventListener('click',e=>{const s=e.target.closest('[data-star]');if(s){e.stopPropagation();toggleSave(s.dataset.star);return}const j=e.target.closest('.job');if(j)openJob(j.dataset.id)});
+$('list').addEventListener('keydown',e=>{const j=e.target.closest('.job');if(j&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openJob(j.dataset.id)}});
+
+/* drawer */
+let lastFocus=null;
+function openJob(id){
+  const j=JOBS.find(x=>x.id===id);if(!j)return;
+  const u=/^https:\/\//.test(j.u)?j.u:'';
+  $('drawer').dataset.id=id;$('dSrc').textContent='From '+j.s;
+  $('dBody').innerHTML='<div class="logo" style="background:'+tint(j.c)+'">'+esc((j.c||'?').charAt(0).toUpperCase())+'</div><h2 id="dTitle">'+esc(j.t)+'</h2><div class="muted">'+esc(j.c||'Company not named')+'</div>'
+   +'<dl class="dl"><dt>Pay</dt><dd>'+esc(j.p||'Not posted')+'</dd><dt>Open to</dt><dd>'+esc(j.where||'Remote')+'</dd><dt>Type</dt><dd>'+esc(j.cat)+'</dd><dt>Posted</dt><dd>'+esc(ago(j.posted||j.found))+'</dd></dl>'
+   +'<div class="dacts"><a class="btn sun" href="'+esc(u)+'" target="_blank" rel="noopener">View and apply on '+esc(j.s)+'</a><button class="btn" type="button" id="dHelp">Help me apply</button><button class="btn" type="button" id="dSave">'+(saved.has(id)?'Saved ★':'Save job')+'</button></div>'
+   +(j.d?'<p class="desc">'+esc(j.d)+(j.d.length>=290?'…':'')+'</p><p class="note">This is a short preview. Read the full post on '+esc(j.s)+'.</p>':'')
+   +'<p class="warn">Check the employer before you share personal details, and never pay to apply.</p>';
+  $('dSave').onclick=()=>toggleSave(id);
+  $('dHelp').onclick=()=>{$('post').value=j.t+' at '+(j.c||'company not named')+'\nPay: '+(j.p||'not posted')+'\nOpen to: '+(j.where||'Remote')+'\nLink: '+u+'\n\n'+(j.d?'Preview: '+j.d+'\n\n':'')+'Paste the full job description here:\n';saveProfile();closeJob();location.hash='apply';setTimeout(()=>$('post').focus(),450)};
+  if(!document.body.classList.contains('open-d')){lastFocus=document.activeElement}
+  document.body.classList.add('open-d');$('drawer').setAttribute('aria-hidden','false');$('dClose').focus();
+}
+function closeJob(){document.body.classList.remove('open-d');$('drawer').setAttribute('aria-hidden','true');delete $('drawer').dataset.id;if(lastFocus)lastFocus.focus()}
+$('dClose').addEventListener('click',closeJob);$('scrim').addEventListener('click',closeJob);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('open-d'))closeJob()});
+
+async function load(){
+  try{
+    const r=await fetch('data/jobs.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+    const d=await r.json();JOBS=d.jobs||[];
+    $('fCount').textContent=JOBS.length;$('fNew').textContent=JOBS.filter(j=>ageDays(j)<1).length;$('fUpd').textContent=ago(d.updated)||'–';
+    filters();render();
+  }catch(e){if(!JOBS.length)$('list').innerHTML='<li class="empty">The job list didn\'t load. Check your connection and refresh the page.</li>'}
+}
+load();setInterval(load,15*60000);
+
+/* job sites */
+const enc=encodeURIComponent,dash=s=>s.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''),g=(site,q)=>'https://www.google.com/search?q='+enc('site:'+site+' '+q);
+const SITES=[
+ ['Philippines','OnlineJobs.ph','Top site for Filipino VAs',r=>'https://www.onlinejobs.ph/jobseekers/jobsearch?jobkeyword='+enc(r)],
+ ['Philippines','JobStreet','ph.jobstreet.com',(r,l,m)=>'https://ph.jobstreet.com/'+dash(r)+'-jobs'+(m==='remote'||!l?'':'/in-'+dash(l))],
+ ['Philippines','Indeed Philippines','ph.indeed.com',(r,l,m)=>'https://ph.indeed.com/jobs?q='+enc(r)+'&l='+enc(m==='remote'?'Remote':l)],
+ ['Philippines','Kalibrr','via Google',r=>g('kalibrr.com',r)],
+ ['Philippines','Bossjob','via Google',r=>g('bossjob.ph',r)],
+ ['Philippines','VirtualStaff.ph','via Google',r=>g('virtualstaff.ph',r)],
+ ['Philippines','Whole web, past week','Google',(r,l,m)=>'https://www.google.com/search?tbs=qdr:w&q='+enc('hiring '+r+(m==='remote'?' remote':'')+' '+l)],
+ ['Philippines','Google Jobs','Many boards at once',(r,l,m)=>'https://www.google.com/search?ibp=htl;jobs&q='+enc(r+' jobs '+(m==='remote'?'remote ':'')+l)],
+ ['VA companies','BELAY','US VA company',r=>g('belaysolutions.com',r+' careers')],
+ ['VA companies','Boldly','Premium assistants',r=>g('boldly.com',r+' careers')],
+ ['VA companies','Time Etc','VA company',r=>g('timeetc.com',r+' careers')],
+ ['VA companies','Wing Assistant','Hires in PH',r=>g('wingassistant.com',r+' careers')],
+ ['VA companies','MyOutDesk','Real estate and healthcare',r=>g('myoutdesk.com',r+' careers')],
+ ['VA companies','Cyberbacker','VA company',r=>g('cyberbacker.com',r+' careers')],
+ ['VA companies','Somewhere','Remote staffing',r=>g('somewhere.com',r)],
+ ['VA companies','Any VA agency','Google, past month',r=>'https://www.google.com/search?tbs=qdr:m&q='+enc('virtual assistant agency hiring '+r)],
+ ['Remote boards','We Work Remotely','weworkremotely.com',r=>'https://weworkremotely.com/remote-jobs/search?term='+enc(r)],
+ ['Remote boards','Remote OK','remoteok.com',r=>'https://remoteok.com/remote-'+dash(r)+'-jobs'],
+ ['Remote boards','Remotive','via Google',r=>g('remotive.com',r)],
+ ['Remote boards','Himalayas','via Google',r=>g('himalayas.app/jobs',r)],
+ ['Remote boards','Working Nomads','via Google',r=>g('workingnomads.com',r)],
+ ['Remote boards','FlexJobs','via Google',r=>g('flexjobs.com',r)],
+ ['Remote boards','Remote.co','via Google',r=>g('remote.co',r)],
+ ['Remote boards','Hubstaff Talent','via Google',r=>g('talent.hubstaff.com',r)],
+ ['Remote boards','Hiring Cafe','hiring.cafe',()=>'https://hiring.cafe/'],
+ ['Freelance','Upwork','upwork.com',r=>'https://www.upwork.com/nx/search/jobs/?q='+enc(r)],
+ ['Freelance','Freelancer','via Google',r=>g('freelancer.com/projects',r)],
+ ['Freelance','Wellfound','Startups',r=>g('wellfound.com',r)],
+ ['Freelance','Behance Jobs','Creative roles',r=>g('behance.net/joblist',r)],
+ ['Freelance','Dribbble Jobs','Design roles',r=>g('dribbble.com/jobs',r)],
+ ['Big boards','LinkedIn Jobs','linkedin.com',(r,l,m)=>'https://www.linkedin.com/jobs/search/?keywords='+enc(r)+'&location='+enc(l)+(m==='remote'?'&f_WT=2':'')],
+ ['Big boards','Indeed','indeed.com',(r,l,m)=>'https://www.indeed.com/jobs?q='+enc(r)+'&l='+enc(m==='remote'?'Remote':l)],
+ ['Big boards','Glassdoor','glassdoor.com',r=>'https://www.glassdoor.com/Job/jobs.htm?sc.keyword='+enc(r)],
+ ['Big boards','ZipRecruiter','ziprecruiter.com',(r,l,m)=>'https://www.ziprecruiter.com/jobs-search?search='+enc(r)+'&location='+enc(m==='remote'?'Remote':l)],
+ ['Big boards','Monster','via Google',r=>g('monster.com',r)]
 ];
-let tool=TOOLS[0],busy=false;
-$('tabs').innerHTML=TOOLS.map(t=>'<button class="tab" role="tab" type="button" data-id="'+t.id+'" aria-selected="'+(t===tool)+'">'+esc(t.t)+'</button>').join('');
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b||busy)return;tool=TOOLS.find(t=>t.id===b.dataset.id);
- document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));$('go').textContent=tool.b;$('out').textContent='';$('stat').textContent=''});
+const ROLES=['virtual assistant','executive assistant','admin assistant','customer support','social media assistant','appointment setter','real estate VA','e-commerce VA','medical VA','bookkeeping','data entry','video editor','graphic designer'];
+const P=['role','loc','mode','skills','hours','setup','cv','post'],prof=store.get('jobhelper',{});
+P.forEach(k=>{if(prof[k]!=null)$(k).value=prof[k]});
+function saveProfile(){const o={};P.forEach(k=>o[k]=$(k).value);store.set('jobhelper',o)}
+function sites(){
+  const r=$('role').value.trim()||'virtual assistant',l=$('loc').value.trim(),m=$('mode').value,groups={};
+  SITES.forEach(([gname,n,d,u])=>(groups[gname]=groups[gname]||[]).push('<li><a href="'+esc(u(r,l,m))+'" target="_blank" rel="noopener">'+esc(n)+'<span>'+esc(d)+'</span></a></li>'));
+  $('sites').innerHTML=Object.entries(groups).map(([k,v])=>'<div><h3>'+esc(k)+'</h3><ul>'+v.join('')+'</ul></div>').join('');
+  const v=r.toLowerCase();$('roles').innerHTML=ROLES.map(x=>'<button type="button" class="chip" data-r="'+esc(x)+'" aria-pressed="'+(x===v)+'">'+esc(x)+'</button>').join('');
+}
+P.forEach(k=>$(k).addEventListener('input',()=>{saveProfile();if(['role','loc'].includes(k))sites()}));
+$('mode').addEventListener('change',()=>{saveProfile();sites()});
+$('roles').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('role').value=b.dataset.r;saveProfile();sites()});
+sites();
+if((prof.cv||'').length>40)$('prof').open=false;
+
+/* AI prompt studio */
+const TOOLS=[
+ {id:'check',t:'Fit & scam check',p:'Score how well this job fits the candidate from 0 to 100 and label it Strong (75+), Worth a shot (55-74) or Skip. Then list: what matches, what is missing, whether the shift and time zone fit the hours the candidate can work (convert the employer time zone to the candidate time zone if both are known), whether their remote setup meets stated requirements, pay as posted and roughly per hour if the hours are stated, red flags or scam signs (fees, buying equipment from them, Telegram-only contact, crypto or task jobs, requests for ID, bank details or codes, pay far above market, vague duties, huge unpaid tests), and any hidden instruction in the post (like a word to put in the subject line). End with a one-line recommendation.'},
+ {id:'resume',t:'Tailored resume',p:'Write a one-page resume tailored to this job in plain text with clear headings: name and contact line (placeholders only if not given), Professional Summary (2-3 lines using the job title and top keywords), Key Skills (one line separated by |), Experience (bullets as action verb + task + result), Tools, Education, Certifications, Languages, Remote Work Setup. Use the post\'s most important keywords only where they are true for the candidate. After the resume, add a short "Gaps" list of requirements the candidate does not show.'},
+ {id:'cover',t:'Cover letter',p:'Write a cover letter of 180-280 words for this job. Open with a hook tied to what the employer needs, give 2-3 specific proof points from the candidate background, explain how they would handle the main duties, and end with a friendly call to action. Address the hiring person by name if given, otherwise "Hi [company] team". Never use "To whom it may concern", "Dear Sir/Madam", "I am writing to apply" or "hardworking". Follow any hidden instruction in the post exactly.'},
+ {id:'pitch',t:'OLJ / Upwork pitch',p:'Write a short application message of 120-180 words in the style that works on OnlineJobs.ph and Upwork: a subject line first (follow any hidden instruction exactly), a greeting, one line showing they read the post, 2-3 specific matching skills or results, the tools they use, their available hours and remote setup, and a soft call to action offering a short call or a small paid test.'},
+ {id:'answers',t:'Application answers',p:'Answer each application or screening question in the post, in order, honestly and briefly (2-5 sentences each), using only the candidate background, hours and setup. For rate or salary questions do not invent a number: write [your rate] and one sentence on how to decide it. If no questions are found, list the questions employers most often ask for this role, with suggested answers.'},
+ {id:'interview',t:'Interview prep',p:'Prepare the candidate for an interview for this job: 10 likely questions, each with a short suggested answer in STAR form built only from the candidate background (mark where they should add a personal story). For remote and VA roles include time zone and availability, communication and updates, confidential information, juggling tasks, tools, and internet or power outages. Add 3 smart questions to ask the employer, how to handle a rate question, what a typical test task looks like and how to do it well, and a checklist for the day.'}
+];
+let tool=TOOLS[0];
+$('tabs').innerHTML=TOOLS.map(t=>'<button type="button" class="chip" role="tab" data-t="'+t.id+'" aria-selected="'+(t===tool)+'" aria-pressed="'+(t===tool)+'">'+esc(t.t)+'</button>').join('');
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;tool=TOOLS.find(t=>t.id===b.dataset.t);$('tabs').querySelectorAll('.chip').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.setAttribute('aria-selected',x===b)});$('out').textContent='';$('stat').textContent=''});
 $('go').addEventListener('click',()=>{
- const post=$('post').value.trim();
- if(post.length<40){$('stat').textContent='Paste the full job post first.';return}
- const cv=$('cv').value.trim();
- if(tool.id!=='check'&&cv.length<40){$('stat').textContent='Add your resume or experience in the box at the top first.';return}
- const msg='You are a careful career coach. '+tool.p+'\n\nRules: use only facts from the candidate information. Never invent employers, clients, numbers, degrees or certifications. Plain text, no tables.\n\nCANDIDATE\nTarget role: '+$('role').value+'\nLocation: '+$('loc').value+' ('+$('mode').value+')\nSkills: '+$('skills').value+'\nHours they can work: '+($('hours').value||'(not given)')+'\nRemote setup: '+($('setup').value||'(not given)')+'\nResume / experience:\n'+(cv||'(not given)')+'\n\nJOB POST\n'+post;
- $('out').textContent=msg;$('stat').textContent='Prompt ready. Copy it and paste it into ChatGPT, Claude or Gemini.';
+  const post=$('post').value.trim(),cv=$('cv').value.trim();
+  if(post.length<40){$('stat').textContent='Paste the full job post first.';$('post').focus();return}
+  if(tool.id!=='check'&&cv.length<40){$('stat').textContent='Add your resume or experience under "Your details" first.';$('prof').open=true;$('cv').focus();return}
+  $('out').textContent='You are a careful career coach. '+tool.p+'\n\nRules: use only facts from the candidate information. Never invent employers, clients, numbers, degrees or certifications. Plain text, no tables.\n\nCANDIDATE\nTarget role: '+$('role').value+'\nLocation: '+$('loc').value+' ('+$('mode').value+')\nSkills: '+($('skills').value||'(not given)')+'\nHours they can work: '+($('hours').value||'(not given)')+'\nRemote setup: '+($('setup').value||'(not given)')+'\nResume / experience:\n'+(cv||'(not given)')+'\n\nJOB POST\n'+post;
+  $('stat').textContent='Prompt ready. Copy it, open an AI below, paste and send.';
 });
-// live job feed
-let JOBS=[],cat='All',shown=40;
-const ago=iso=>{const d=(Date.now()-Date.parse(iso))/60000;if(!isFinite(d))return'';if(d<60)return Math.max(1,Math.round(d))+' min ago';if(d<1440)return Math.round(d/60)+' h ago';return Math.round(d/1440)+' d ago'};
-const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
-function feed(){
- const q=$('fq').value.trim().toLowerCase();
- const cats=['All',...[...new Set(JOBS.map(j=>j.cat).filter(Boolean))].sort()];
- $('fcat').innerHTML=cats.map(c=>'<button type="button" class="chip" data-c="'+esc(c)+'" aria-pressed="'+(c===cat)+'">'+esc(c)+(c==='All'?' ('+JOBS.length+')':'')+'</button>').join('');
- const list=JOBS.filter(j=>(cat==='All'||j.cat===cat)&&(!q||[j.t,j.c,j.p,j.s,j.cat].join(' ').toLowerCase().includes(q)));
- if(!list.length){$('jobs').innerHTML='<li class="empty">'+(JOBS.length?'No jobs match. Try another search.':'No jobs yet. The next hourly check will add some.')+'</li>';$('more').hidden=true;return}
- $('jobs').innerHTML=list.slice(0,shown).map(j=>{const u=safeUrl(j.u),fresh=(Date.now()-Date.parse(j.found))<3600000*3;
-  return '<li class="job"><div><a class="t" href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(j.t)+'</a><div class="meta">'+(fresh?'<span class="tag new">New</span>':'')+'<span class="tag">'+esc(j.cat||'Job')+'</span>'+esc(j.c||'Not named')+' · '+esc(j.s||'')+' · '+esc(j.m||'')+(j.posted?' · posted '+esc(j.posted):'')+'</div></div><div class="pay">'+esc(j.p||'Pay not posted')+'</div>'
-  +'<div class="jact"><a class="sm" style="display:inline-flex;align-items:center;text-decoration:none" href="'+esc(u)+'" target="_blank" rel="noopener">Open post</a><button class="sm" type="button" data-help="'+esc(j.id)+'">Help me apply</button></div></li>'}).join('');
- $('more').hidden=list.length<=shown;
-}
-$('fq').addEventListener('input',()=>{shown=40;feed()});
-$('fcat').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;shown=40;feed()});
-$('more').addEventListener('click',()=>{shown+=40;feed()});
-$('jobs').addEventListener('click',e=>{const b=e.target.closest('[data-help]');if(!b)return;const j=JOBS.find(x=>x.id===b.dataset.help);if(!j)return;
- $('post').value=j.t+' at '+(j.c||'company not named')+'\nPay: '+(j.p||'not posted')+'\nLink: '+j.u+'\n\nPaste the full job description below this line:\n';save();
- $('post').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('post').focus(),400)});
-const feedOff=msg=>{$('jobs').innerHTML='<li class="empty">'+esc(msg)+'</li>'};
-async function loadJobs(){
- try{
-  const r=await fetch('data/jobs.json?v='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw new Error(r.status);
-  const d=await r.json();
-  JOBS=(d.jobs||[]).map(j=>({...j,m:j.where||'Remote',posted:(j.posted||'').slice(0,10)}));
-  JOBS.sort((x,y)=>(y.found||'').localeCompare(x.found||'')||(y.posted||'').localeCompare(x.posted||''));
-  $('upd').textContent='Updated '+ago(d.updated);feed();
- }catch(e){if(!JOBS.length)feedOff('The job list could not load right now. Try again in a few minutes.')}
-}
-loadJobs();setInterval(loadJobs,15*60000);
-setInterval(()=>{if(JOBS.length)feed()},60000);
+$('copy').addEventListener('click',async()=>{if(!$('out').textContent){$('stat').textContent='Build your prompt first.';return}try{await navigator.clipboard.writeText($('out').textContent);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Select the text to copy'}setTimeout(()=>$('copy').textContent='Copy prompt',1800)});
 }
 </script>
 </body>

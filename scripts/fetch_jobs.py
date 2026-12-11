@@ -125,7 +125,7 @@ def from_wwr():
             company, _, title = raw.partition(": ")
             if not title:
                 company, title = "", raw
-            link = (item.findtext("link") or "").strip()
+            link = (item.findtext("link") or "").strip().split("?")[0]
             when = item.findtext("pubDate") or ""
             try:
                 posted = datetime.strptime(when[:25], "%a, %d %b %Y %H:%M:%S").replace(tzinfo=timezone.utc)
@@ -217,7 +217,9 @@ def main():
 
     # keep older jobs that dropped out of the feeds but are still under 14 days old
     for jid, j in old.items():
-        if jid not in jobs and j.get("posted", "") >= iso(cutoff) and keep(j):
+        key = (j.get("t", "").lower(), j.get("c", "").lower())
+        if jid not in jobs and key not in seen and j.get("posted", "") >= iso(cutoff) and keep(j):
+            seen.add(key)
             jobs[jid] = j
 
     out = sorted((j for j in jobs.values() if j.get("posted", "") >= iso(cutoff)),
