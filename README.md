@@ -31,7 +31,11 @@ Buy a domain from any registrar (about US$10-15 a year), then in **Settings** �
 ## Changing things
 
 - **Text and design:** edit `index.html` (click it on GitHub → pencil icon → **Commit changes**). The site updates in a minute or two.
-- **Which jobs are kept:** edit the `CATEGORIES` and `SKIP` lists near the top of `scripts/fetch_jobs.py`.
+- **Which jobs are kept:** edit the lists near the top of `scripts/fetch_jobs.py`:
+  - `CATEGORIES` sorts jobs into categories.
+  - `SKIP` removes senior, manager, sales-executive, product, internship and non-English-language roles.
+  - `OPEN_TO` keeps only jobs open to anywhere in the world, Asia or the Philippines.
+  - `PLACE_IN_TITLE` drops jobs with a country or city in the title.
 - **How often it updates:** edit the `cron` line in `.github/workflows/update-jobs.yml`. `17 * * * *` means every hour; `17 */3 * * *` means every 3 hours.
 
 ## Good to know

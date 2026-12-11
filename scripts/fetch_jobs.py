@@ -44,12 +44,37 @@ CATEGORIES = [
     ("Virtual assistant", r"virtual assistant|\bva\b|assistant"),
     ("Writing & marketing", r"writer|copywrit|content|seo|marketing|email market"),
 ]
-# Roles this board is not for (engineering, senior leadership).
+# Roles this board is not for: engineering, senior or manager level, sales executives,
+# product roles, internships, and jobs that need a language other than English.
 SKIP = re.compile(
-    r"engineer|developer|devops|sre\b|architect|programmer|software|data scientist|machine learning|"
-    r"\bml\b|security analyst|director|vice president|\bvp\b|head of|chief|principal|staff ",
+    r"engineer|developer|devops|\bsre\b|architect|programmer|software|data scientist|machine learning|"
+    r"\bml\b|security|\bcto\b|director|vice president|\bvp\b|head of|chief|principal|staff |"
+    r"senior|\bsr\.?\b|\blead\b|manager|management|supervisor|"
+    r"\bexecutive\b(?!( virtual| personal)? assistant)|account executive|"
+    r"product (designer|marketing|manager|specialist)|technician|analyst|consultant|controller|"
+    r"\bcpa\b|actuar|attorney|lawyer|physician|pharmacist|therapist|liaison|clinical trial|"
+    r"intern\b|internship|"
+    r"german|french|spanish|dutch|italian|portuguese|japanese|korean|mandarin|cantonese|"
+    r"multilingual|bilingual|polish|swedish|norwegian|danish|finnish|turkish|arabic|hebrew|"
+    r"\b(ii|iii|iv|v)\b|\s[2-5]$",
     re.I,
 )
+# Only keep jobs open to people in the Philippines / anywhere in the world.
+OPEN_TO = re.compile(r"anywhere|world|global|asia|apac|philippines|^remote$|^$", re.I)
+# A place name in the title usually means you must live there.
+PLACE_IN_TITLE = re.compile(
+    r"\b(usa|united states|canada|uk|united kingdom|emea|latam|europe|benelux|belux|dach|nordics|"
+    r"boston|nyc|new york|toronto|bay area|arizona|california|texas|london|berlin|paris|greece|"
+    r"poland|france|brazil|mexico|australia|east|west|central|southeast)\b(?!\s*(hours|time|shift))",
+    re.I,
+)
+
+
+def keep(j):
+    title = j.get("t", "").strip()
+    return bool(title and j.get("u", "").startswith("https://") and not SKIP.search(title)
+                and not PLACE_IN_TITLE.search(title)
+                and OPEN_TO.search((j.get("where") or "").strip()) and category(title))
 
 
 def get(url):
@@ -179,11 +204,9 @@ def main():
     jobs, seen = {}, set()
     for j in fresh:
         title = j["t"].strip()
-        if not title or not j["u"].startswith("https://") or SKIP.search(title):
+        if not keep(j):
             continue
         cat = category(title)
-        if not cat:
-            continue
         key = (title.lower(), j["c"].lower())
         if key in seen:
             continue
@@ -194,7 +217,7 @@ def main():
 
     # keep older jobs that dropped out of the feeds but are still under 14 days old
     for jid, j in old.items():
-        if jid not in jobs and j.get("posted", "") >= iso(cutoff):
+        if jid not in jobs and j.get("posted", "") >= iso(cutoff) and keep(j):
             jobs[jid] = j
 
     out = sorted((j for j in jobs.values() if j.get("posted", "") >= iso(cutoff)),
